@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>推し活レシート</title>
+<meta name="description" content="今日、推しにいくら貢いだかをレシートにして残す無料Webアプリ。入力はこの端末の中だけ。">
+<meta property="og:title" content="推し活レシート">
+<meta property="og:description" content="今日、推しにいくら貢いだか。レシートにして残そう。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<style>
+  :root{
+    --ink:#20242a;
+    --muted:#565f68;
+    --ground:#ffffff;
+    --panel:#f1f3f4;
+    --field:#ffffff;
+    --line:#9aa6ae;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    color:var(--ink);
+    background:var(--ground);
+    font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+  }
+  main{width:min(1040px,100%);margin:0 auto;padding:28px 18px 52px}
+  header{max-width:720px;margin:0 auto 24px;text-align:center}
+  h1{margin:0;font-size:clamp(36px,7vw,58px);line-height:1.08;letter-spacing:.03em}
+  .lead{margin:12px 0 0;font-size:clamp(17px,3vw,21px);font-weight:700}
+  .privacy{margin:8px 0 0;color:var(--muted);font-size:15px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:28px;align-items:start}
+  .controls{padding-top:4px}
+  .step{margin:0 0 26px}
+  .step-title{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:19px}
+  .step-no{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#ffffff;font-size:16px}
+  label{font-weight:700}
+  input[type=text],input[type=number]{
+    font:inherit;color:var(--ink);background:var(--field);border:2px solid #7d8a93;border-radius:8px;
+  }
+  input:focus-visible,button:focus-visible{outline:4px solid rgba(32,36,42,.55);outline-offset:2px}
+  #oshi{width:100%;min-height:56px;padding:12px 14px;font-size:20px;font-weight:700}
+  .hint{margin:7px 0 0;color:var(--muted);font-size:15px}
+  .items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .item{
+    display:grid;grid-template-columns:minmax(0,1fr) 112px;min-height:64px;
+    background:#ffffff;border:2px solid var(--line);border-radius:10px;overflow:hidden;
+  }
+  .item.selected{border-color:var(--ink);background:var(--panel);box-shadow:inset 6px 0 0 var(--ink)}
+  .toggle{
+    min-height:64px;padding:10px 12px;border:0;background:transparent;color:var(--ink);
+    font:inherit;text-align:left;cursor:pointer;
+  }
+  .toggle .name{display:block;font-weight:800;font-size:17px;line-height:1.25}
+  .toggle .state{display:block;margin-top:3px;color:var(--muted);font-size:14px;font-weight:700}
+  .item.selected .state{color:var(--ink)}
+  .price{display:flex;align-items:center;gap:3px;padding:8px;border-left:1px dashed var(--line)}
+  .price input{width:82px;min-height:44px;padding:7px 6px;text-align:right;font-weight:700}
+  .custom{display:grid;grid-template-columns:minmax(0,1fr) 128px 92px;gap:9px}
+  .custom input{min-height:52px;padding:10px 12px}
+  button.action{
+    min-height:54px;padding:12px 18px;border:2px solid var(--ink);border-radius:999px;
+    background:var(--field);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;
+  }
+  button.action.primary{width:100%;background:var(--ink);color:#ffffff;font-size:18px}
+  button.action:disabled{cursor:not-allowed;opacity:.45}
+  .sub-actions{display:flex;justify-content:center;margin-top:10px}.sub-actions button{min-height:48px;padding:9px 16px}
+  .status{min-height:1.5em;margin:12px 0 0;font-weight:700;color:var(--ink)}
+  .share-guide{
+    position:fixed;inset:0;z-index:20;display:flex;
+    padding:18px;background:rgba(32,36,42,.72);overflow:auto;
+  }
+  .share-guide[hidden]{display:none}
+  .share-guide-card{
+    width:min(560px,100%);margin:auto;padding:30px 26px;border:4px solid var(--ink);border-radius:16px;
+    background:#ffffff;color:var(--ink);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .share-guide-card:focus-visible,.share-guide-open:focus-visible,.share-guide-save:focus-visible{
+    outline:4px solid rgba(32,36,42,.55);outline-offset:3px;
+  }
+  .share-guide-title{margin:0;font-size:clamp(30px,7vw,44px);font-weight:900;line-height:1.25}
+  .share-guide-text{margin:18px 0 24px;font-size:clamp(21px,5vw,30px);font-weight:800;line-height:1.55;white-space:pre-line}
+  .share-guide-open,.share-guide-save{
+    display:grid;place-items:center;width:100%;min-height:64px;padding:14px 18px;
+    border:2px solid var(--ink);border-radius:999px;
+    font-size:20px;font-weight:900;text-decoration:none;
+  }
+  .share-guide-open{background:var(--ink);color:#ffffff}
+  .share-guide-save{margin-top:12px;background:#ffffff;color:var(--ink)}
+  .share-guide-save[hidden]{display:none}
+  .share-guide-close{margin-top:12px;min-width:140px}
+  .receipt-wrap{position:sticky;top:18px;filter:drop-shadow(0 10px 18px rgba(32,36,42,.18))}
+  .receipt{
+    position:relative;width:min(370px,100%);margin:0 auto;padding:28px 26px 34px;
+    background:#fff;color:#000;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK JP",monospace;
+    box-shadow:0 18px 38px rgba(32,36,42,.18);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),96% 100%,92% calc(100% - 9px),88% 100%,84% calc(100% - 9px),80% 100%,76% calc(100% - 9px),72% 100%,68% calc(100% - 9px),64% 100%,60% calc(100% - 9px),56% 100%,52% calc(100% - 9px),48% 100%,44% calc(100% - 9px),40% 100%,36% calc(100% - 9px),32% 100%,28% calc(100% - 9px),24% 100%,20% calc(100% - 9px),16% 100%,12% calc(100% - 9px),8% 100%,4% calc(100% - 9px),0 100%);
+  }
+  .receipt::before{content:"";display:block;height:5px;margin:-28px -26px 22px;background:#000}
+  .shop{text-align:center;font-size:22px;font-weight:900;letter-spacing:.08em}
+  .shop-info{text-align:center;font-size:13px;line-height:1.55}
+  .receipt-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+  .receipt h2{margin:5px 0 2px;text-align:center;font-size:25px;letter-spacing:.08em}
+  .date{text-align:center;color:#000;font-size:13px}
+  .dash{border-top:2px dashed #000;margin:14px 0}
+  .oshi-name{
+    min-height:1.25em;text-align:center;font-size:clamp(30px,8vw,42px);font-weight:900;line-height:1.18;
+    overflow-wrap:anywhere;
+  }
+  .oshi-label{text-align:center;color:#000;font-size:13px;letter-spacing:.18em}
+  .lines{min-height:76px}
+  .line{display:flex;justify-content:space-between;gap:14px;padding:4px 0;font-size:15px}
+  .line span:first-child{overflow-wrap:anywhere}
+  .empty{padding:18px 0;color:#000;text-align:center;line-height:1.6}
+  .total-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .total-label{font-size:17px;font-weight:800}
+  .total{font-size:clamp(38px,9vw,50px);font-weight:900;line-height:1;white-space:nowrap}
+  .tax{margin-top:6px;font-size:14px;line-height:1.6}
+  .tax .line{padding:1px 0}
+  .brag{
+    margin:16px 0 0;padding:8px 4px;border-top:2px dashed #000;border-bottom:2px dashed #000;color:#000;
+    text-align:center;font-size:18px;font-weight:900;line-height:1.45;overflow-wrap:anywhere;
+  }
+  .thanks{margin:16px 0 0;text-align:center;font-size:14px;line-height:1.6}
+  .barcode{height:48px;margin:18px 12px 5px;background:repeating-linear-gradient(90deg,#000 0 2px,transparent 2px 5px,#000 5px 6px,transparent 6px 10px,#000 10px 14px,transparent 14px 17px,#000 17px 18px,transparent 18px 22px)}
+  .code{text-align:center;font-size:12px;letter-spacing:.24em}
+  .mobile-summary{
+    display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:5;
+    align-items:center;justify-content:space-between;gap:14px;
+    padding:12px 16px;border:2px solid var(--ink);border-radius:12px;
+    background:var(--panel);box-shadow:0 10px 28px rgba(32,36,42,.22);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .mobile-summary .summary-name{font-weight:900;overflow-wrap:anywhere}
+  .mobile-summary .summary-total{font-size:24px;font-weight:900;white-space:nowrap}
+  footer{max-width:720px;margin:28px auto 0;color:var(--muted);text-align:center;font-size:14px;line-height:1.6}
+  @media(max-width:820px){
+    main{padding-top:22px;padding-bottom:96px}
+    .layout{grid-template-columns:1fr}
+    .receipt-wrap{position:static}
+    .receipt{width:min(390px,100%)}
+    .mobile-summary{display:flex}
+  }
+  @media(max-width:560px){
+    .items{grid-template-columns:1fr}
+    .custom{grid-template-columns:minmax(0,1fr) 112px}
+    .custom button{grid-column:1/-1}
+    .sub-actions{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>推し活レシート</h1>
+    <p class="lead">今日、推しにいくら貢いだか。レシートにして残そう。</p>
+    <p class="privacy">無料・登録なし。入力はこの端末の中だけです。</p>
+  </header>
+
+  <div class="layout">
+    <section class="controls" aria-label="レシートを作る">
+      <div class="step">
+        <h2 class="step-title"><span class="step-no">1</span><span>まず、今日の推し活をタップする</span></h2>
+        <div class="items" id="items"></div>
+        <p class="hint">タップすると金額を直せます。もう一度タップすると外れます。</p>
+      </div>
+
+      <div class="step">
+        <h2 class="step-title"><span class="step-no">2</span><label for="oshi">推しの名前を入れる</label></h2>
+        <input id="oshi" type="text" maxlength="30" placeholder="例：推しの名前" autocomplete="off">
+        <p class="hint">空欄でも作れます。名前はレシートの主役として大きく出ます。</p>
+      </div>
+
+      <div class="step">
+        <h2 class="step-title"><span class="step-no">3</span><label for="customName">足りなければ追加する</label></h2>
+        <div class="custom">
+          <input id="customName" type="text" maxlength="30" placeholder="品目">
+          <input id="customPrice" type="number" min="0" max="9999999" step="1" inputmode="numeric" placeholder="円" aria-label="追加する品目の金額（円）">
+          <button class="action" type="button" id="addBtn">追加</button>
+        </div>
+      </div>
+
+      <button class="action primary" type="button" id="xBtn" disabled>X（旧Twitter）に共有</button>
+      <div class="sub-actions">
+        <button class="action" type="button" id="resetBtn">最初から</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="receipt-wrap" aria-label="できあがるレシート">
+      <div class="receipt" id="receipt">
+        <div class="shop">推し活ストア</div>
+        <div class="shop-info">東京都推し区推し町1-2-3<br>電話 03-0000-0000</div>
+        <div class="dash"></div>
+        <div class="receipt-meta"><span>レジ #01</span><span id="receiptNo"></span></div>
+        <div class="date" id="dateLine"></div>
+        <div class="dash"></div>
+        <div class="oshi-label">本日の推し</div>
+        <div class="oshi-name" id="oshiName">推し</div>
+        <div class="dash"></div>
+        <div class="lines" id="receiptLines">
+          <p class="empty">品目をタップすると<br>ここに印字されます</p>
+        </div>
+        <div class="dash"></div>
+        <div class="total-row">
+          <span class="total-label">合計</span>
+          <span class="total" id="total" aria-live="polite">¥0</span>
+        </div>
+        <div class="tax" aria-label="税率内訳">
+          <div class="line"><span>(8%対象</span><span id="tax8">¥0)</span></div>
+          <div class="line"><span>(10%対象</span><span id="tax10">¥0)</span></div>
+          <div class="line"><span>(内消費税等</span><span id="taxIncluded">¥0)</span></div>
+        </div>
+        <p class="brag" id="brag">今日の推し活を選んでください</p>
+        <p class="thanks">金額の大小ではありません。<br>今日も推せたことが明細です。</p>
+        <div class="barcode" aria-hidden="true"></div>
+        <div class="code" id="barcodeNo"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="share-guide" id="shareGuide" hidden>
+    <div class="share-guide-card" id="shareGuideCard" role="dialog" aria-modal="true" aria-labelledby="shareGuideTitle" aria-describedby="shareGuideText" tabindex="-1">
+      <p class="share-guide-title" id="shareGuideTitle">画像をコピーしました</p>
+      <p class="share-guide-text" id="shareGuideText">Xの投稿画面を開いて、Ctrl+V（MacはCmd+V）で画像を貼り付けてください。</p>
+      <a class="share-guide-open" id="shareGuideOpen" href="https://x.com/intent/post" target="_blank" rel="noopener noreferrer">Xの投稿画面を開く</a>
+      <a class="share-guide-save" id="shareGuideSave" href="#" download="oshikatsu-receipt.png" hidden>画像をもう一度保存</a>
+      <button class="action share-guide-close" type="button" id="shareGuideClose">閉じる</button>
+    </div>
+  </div>
+  <div class="mobile-summary" aria-live="polite"><span class="summary-name" id="summaryName">推し</span><span class="summary-total" id="summaryTotal">¥0</span></div>
+  <footer>金額は遊びのための表示です。実際の支出管理には使わないでください。</footer>
+</main>
+
+<script>
+"use strict";
+const PRESETS = [
+  ["グッズ", 1980],
+  ["チケット", 8800],
+  ["配信・動画", 1100],
+  ["コラボカフェ", 1650],
+  ["遠征の交通費", 12000],
+  ["宿泊", 8000],
+  ["CD・円盤", 3300],
+  ["応援広告への参加", 3000]
+];
+const SHARE_URL = "https://hyogeisha.github.io/hyogeisha-site/apps/oshikatsu-receipt/play/";
+const itemsEl = document.getElementById("items");
+const statusEl = document.getElementById("status");
+const shareGuideEl = document.getElementById("shareGuide");
+const shareGuideCardEl = document.getElementById("shareGuideCard");
+const shareGuideTitleEl = document.getElementById("shareGuideTitle");
+const shareGuideTextEl = document.getElementById("shareGuideText");
+const shareGuideOpenEl = document.getElementById("shareGuideOpen");
+const shareGuideSaveEl = document.getElementById("shareGuideSave");
+const shareGuideCloseEl = document.getElementById("shareGuideClose");
+const yen = n => "¥" + n.toLocaleString("ja-JP");
+const clampPrice = value => Math.max(0, Math.min(9999999, Math.floor(Number(value) || 0)));
+
+function setStatus(message) {
+  statusEl.textContent = message;
+}
+
+function truncateText(text, maxLength) {
+  if (text.length <= maxLength) return text;
+  const segments = typeof Intl !== "undefined" && Intl.Segmenter
+    ? Array.from(new Intl.Segmenter("ja", {granularity:"grapheme"}).segment(text), part => part.segment)
+    : Array.from(text);
+  while (segments.join("").length > maxLength - 1) segments.pop();
+  return segments.join("") + "…";
+}
+
+function showShareGuide(title, text, intentUrl, saveUrl = "") {
+  shareGuideTitleEl.textContent = title;
+  shareGuideTextEl.textContent = text;
+  shareGuideTextEl.hidden = !text;
+  shareGuideOpenEl.href = intentUrl;
+  shareGuideSaveEl.hidden = !saveUrl;
+  if (saveUrl) shareGuideSaveEl.href = saveUrl;
+  shareGuideEl.hidden = false;
+  document.body.style.overflow = "hidden";
+  shareGuideCardEl.focus();
+}
+
+function hideShareGuide() {
+  shareGuideEl.hidden = true;
+  document.body.style.overflow = "";
+  document.getElementById("xBtn").focus();
+}
+
+shareGuideCloseEl.addEventListener("click", hideShareGuide);
+shareGuideEl.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    hideShareGuide();
+    return;
+  }
+  if (event.key !== "Tab") return;
+  const focusable = [shareGuideOpenEl, ...(shareGuideSaveEl.hidden ? [] : [shareGuideSaveEl]), shareGuideCloseEl];
+  const current = focusable.indexOf(document.activeElement);
+  const next = event.shiftKey
+    ? (current <= 0 ? focusable.length - 1 : current - 1)
+    : (current === focusable.length - 1 ? 0 : current + 1);
+  event.preventDefault();
+  focusable[next].focus();
+});
+
+function addItem(name, price, selected) {
+  const wrap = document.createElement("div");
+  wrap.className = "item";
+  wrap.dataset.name = name;
+  wrap.dataset.selected = selected ? "true" : "false";
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "toggle";
+  toggle.setAttribute("aria-pressed", selected ? "true" : "false");
+  toggle.setAttribute("aria-label", name + "をレシートに入れる");
+
+  const nameEl = document.createElement("span");
+  nameEl.className = "name";
+  nameEl.textContent = name;
+  const stateEl = document.createElement("span");
+  stateEl.className = "state";
+  toggle.append(nameEl, stateEl);
+
+  const priceWrap = document.createElement("span");
+  priceWrap.className = "price";
+  const num = document.createElement("input");
+  num.type = "number";
+  num.min = "0";
+  num.max = "9999999";
+  num.step = "1";
+  num.inputMode = "numeric";
+  num.value = price;
+  num.setAttribute("aria-label", name + "の金額（円）");
+  const unit = document.createElement("span");
+  unit.textContent = "円";
+  priceWrap.append(num, unit);
+  wrap.append(toggle, priceWrap);
+  itemsEl.appendChild(wrap);
+
+  function sync() {
+    const isSelected = wrap.dataset.selected === "true";
+    wrap.classList.toggle("selected", isSelected);
+    toggle.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    toggle.setAttribute("aria-label", name + (isSelected ? "をレシートから外す" : "をレシートに入れる"));
+    stateEl.textContent = isSelected ? "レシートに入っています" : "タップで入れる";
+    num.disabled = !isSelected;
+  }
+
+  toggle.addEventListener("click", () => {
+    wrap.dataset.selected = wrap.dataset.selected === "true" ? "false" : "true";
+    sync();
+    render();
+  });
+  num.addEventListener("input", render);
+  num.addEventListener("change", () => {
+    const value = clampPrice(num.value);
+    if (String(value) !== num.value) {
+      num.value = value;
+      setStatus("金額を0〜9,999,999円の整数に直しました。");
+      render(false);
+      return;
+    }
+    render();
+  });
+  sync();
+  return wrap;
+}
+
+PRESETS.forEach(([name, price]) => addItem(name, price, false));
+
+function selectedItems() {
+  return [...itemsEl.querySelectorAll(".item")]
+    .filter(wrap => wrap.dataset.selected === "true")
+    .map(wrap => ({
+      name: wrap.dataset.name,
+      price: clampPrice(wrap.querySelector("input[type=number]").value)
+    }));
+}
+
+function render(clearStatus = true) {
+  if (clearStatus) setStatus("");
+  const oshi = document.getElementById("oshi").value.trim();
+  const displayName = oshi || "推し";
+  const list = selectedItems();
+  const total = list.reduce((sum, item) => sum + item.price, 0);
+  const lines = document.getElementById("receiptLines");
+
+  document.getElementById("oshiName").textContent = displayName;
+  lines.replaceChildren();
+  if (!list.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty";
+    empty.innerHTML = "品目をタップすると<br>ここに印字されます";
+    lines.appendChild(empty);
+  } else {
+    for (const item of list) {
+      const row = document.createElement("div");
+      row.className = "line";
+      const name = document.createElement("span");
+      name.textContent = item.name;
+      const price = document.createElement("span");
+      price.textContent = yen(item.price);
+      row.append(name, price);
+      lines.appendChild(row);
+    }
+  }
+
+  const totalEl = document.getElementById("total");
+  totalEl.textContent = yen(total);
+  totalEl.style.fontSize = total >= 10000000 ? "34px" : total >= 1000000 ? "40px" : "";
+  document.getElementById("tax8").textContent = yen(0) + ")";
+  document.getElementById("tax10").textContent = yen(total) + ")";
+  document.getElementById("taxIncluded").textContent = yen(Math.floor(total / 11)) + ")";
+  document.getElementById("summaryName").textContent = displayName;
+  document.getElementById("summaryTotal").textContent = yen(total);
+  const brag = !list.length
+    ? "今日の推し活を選んでください"
+    : total > 0
+      ? displayName + "に " + yen(total) + " 貢ぎました！"
+      : "今日も" + displayName + "を推しました！";
+  document.getElementById("brag").textContent = brag;
+  document.getElementById("xBtn").disabled = !list.length;
+
+  const shareSuffix = "\n\n#推し活レシート\n" + SHARE_URL;
+  let shareBody = list.length
+    ? brag + "\n明細：" + list.slice(0, 4).map(item => item.name).join("・") + (list.length > 4 ? "・ほか" + (list.length - 4) + "品" : "")
+    : "今日、推しにいくら貢いだか。レシートにして残そう。";
+  if ((shareBody + shareSuffix).length > 130 && list.length) shareBody = brag;
+  const maxShareBodyLength = 130 - shareSuffix.length;
+  if (shareBody.length > maxShareBodyLength && list.length) {
+    const bragSuffix = total > 0 ? "に " + yen(total) + " 貢ぎました！" : "を推しました！";
+    shareBody = truncateText(displayName, maxShareBodyLength - bragSuffix.length) + bragSuffix;
+  }
+  if (shareBody.length > maxShareBodyLength) shareBody = truncateText(shareBody, maxShareBodyLength);
+  const share = shareBody + shareSuffix;
+  const result = {oshi: displayName, list, total, brag, share};
+  scheduleShareImage(result);
+  return result;
+}
+
+document.getElementById("oshi").addEventListener("input", render);
+const receiptDate = new Date();
+document.getElementById("dateLine").textContent =
+  receiptDate.toLocaleString("ja-JP", {year:"numeric", month:"2-digit", day:"2-digit", weekday:"short", hour:"2-digit", minute:"2-digit", hour12:false});
+const receiptNo = "No." + String(receiptDate.getFullYear()) +
+  String(receiptDate.getMonth() + 1).padStart(2, "0") +
+  String(receiptDate.getDate()).padStart(2, "0") + "-0001";
+document.getElementById("receiptNo").textContent = receiptNo;
+document.getElementById("barcodeNo").textContent = receiptNo.replace("No.", "");
+
+document.getElementById("addBtn").addEventListener("click", () => {
+  const nameInput = document.getElementById("customName");
+  const priceInput = document.getElementById("customPrice");
+  const name = nameInput.value.trim();
+  const priceRaw = priceInput.value;
+  const price = Math.floor(Number(priceRaw) || 0);
+
+  if (!name) {
+    setStatus("品目を入力してください。");
+    nameInput.focus();
+    return;
+  }
+  if (priceRaw === "") {
+    setStatus("金額を入力してください。0円でも大丈夫です。");
+    priceInput.focus();
+    return;
+  }
+  if (price < 0 || price > 9999999) {
+    setStatus("金額は0〜9,999,999円で入力してください。");
+    priceInput.focus();
+    return;
+  }
+
+  const added = addItem(name, price, true);
+  nameInput.value = "";
+  priceInput.value = "";
+  render(false);
+  setStatus("「" + name + "」をレシートに入れました。");
+  added.scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+["customName", "customPrice"].forEach(id => {
+  document.getElementById(id).addEventListener("keydown", event => {
+    if (event.key === "Enter") document.getElementById("addBtn").click();
+  });
+});
+
+function fitText(ctx, text, maxWidth) {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let shortened = text;
+  while (shortened.length > 1 && ctx.measureText(shortened + "…").width > maxWidth) {
+    shortened = shortened.slice(0, -1);
+  }
+  return shortened + "…";
+}
+
+let cachedShare = null;
+let shareImageTimer = null;
+function scheduleShareImage(result) {
+  if (!result.list.length) { cachedShare = null; return; }
+  const key = JSON.stringify(result);
+  if (cachedShare && cachedShare.key === key) return;
+  clearTimeout(shareImageTimer);
+  shareImageTimer = setTimeout(() => {
+    const canvas = makeReceiptCanvas(result);
+    canvas.toBlob(blob => {
+      if (blob) cachedShare = {key, canvas, blob, file: new File([blob], "oshikatsu-receipt.png", {type:"image/png"})};
+    }, "image/png");
+  }, 250);
+}
+
+function makeReceiptCanvas(result) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 760;
+  canvas.height = 1096 + Math.max(1, result.list.length) * 54;
+  const ctx = canvas.getContext("2d");
+  const left = 118, right = 642;
+  const dash = y => {
+    ctx.strokeStyle = "#000"; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(110, y); ctx.lineTo(650, y); ctx.stroke(); ctx.setLineDash([]);
+  };
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(70, 36, 620, canvas.height - 72);
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(70, 36, 620, 7);
+  ctx.textAlign = "center";
+
+  ctx.font = "bold 44px monospace";
+  ctx.fillText("推し活ストア", 380, 108);
+  ctx.font = "25px monospace";
+  ctx.fillText("東京都推し区推し町1-2-3", 380, 148);
+  ctx.fillText("電話 03-0000-0000", 380, 184);
+  dash(212);
+  ctx.font = "25px monospace";
+  ctx.textAlign = "left"; ctx.fillText("レジ #01", left, 252);
+  ctx.textAlign = "right"; ctx.fillText(receiptNo, right, 252);
+  ctx.textAlign = "center";
+  ctx.fillText(document.getElementById("dateLine").textContent, 380, 290);
+  dash(318);
+
+  ctx.font = "24px monospace";
+  ctx.fillText("本日の推し", 380, 360);
+  let nameSize = 62;
+  ctx.font = "bold " + nameSize + "px monospace";
+  while (nameSize > 18 && ctx.measureText(result.oshi).width > 540) {
+    nameSize -= 4;
+    ctx.font = "bold " + nameSize + "px monospace";
+  }
+  ctx.fillText(fitText(ctx, result.oshi, 540), 380, 428);
+  dash(462);
+
+  ctx.font = "29px monospace";
+  let y = 516;
+  if (!result.list.length) {
+    ctx.textAlign = "center";
+    ctx.fillText("品目未選択", 380, y);
+    y += 54;
+  }
+  for (const item of result.list) {
+    ctx.textAlign = "left";
+    ctx.fillText(fitText(ctx, item.name, 330), left, y);
+    ctx.textAlign = "right";
+    ctx.fillText(yen(item.price), right, y);
+    y += 54;
+  }
+
+  dash(y - 22);
+  y += 24;
+  ctx.textAlign = "left";
+  ctx.font = "bold 32px monospace";
+  ctx.fillText("合計", left, y + 38);
+  ctx.textAlign = "right";
+  let totalSize = 66;
+  ctx.font = "bold " + totalSize + "px monospace";
+  while (totalSize > 36 && ctx.measureText(yen(result.total)).width > 400) {
+    totalSize -= 4;
+    ctx.font = "bold " + totalSize + "px monospace";
+  }
+  ctx.fillText(yen(result.total), right, y + 42);
+
+  const tax = Math.floor(result.total / 11);
+  ctx.font = "26px monospace";
+  const taxRows = [["(8%対象", yen(0) + ")"], ["(10%対象", yen(result.total) + ")"], ["(内消費税等", yen(tax) + ")"]];
+  let taxY = y + 92;
+  for (const [label, value] of taxRows) {
+    ctx.textAlign = "left"; ctx.fillText(label, left, taxY);
+    ctx.textAlign = "right"; ctx.fillText(value, right, taxY);
+    taxY += 40;
+  }
+
+  dash(taxY + 2);
+  ctx.textAlign = "center";
+  let bragSize = 34;
+  ctx.font = "bold " + bragSize + "px monospace";
+  while (bragSize > 18 && ctx.measureText(result.brag).width > 520) {
+    bragSize -= 2;
+    ctx.font = "bold " + bragSize + "px monospace";
+  }
+  ctx.fillText(fitText(ctx, result.brag, 520), 380, taxY + 58);
+  dash(taxY + 84);
+
+  ctx.font = "25px monospace";
+  ctx.fillText("金額の大小ではありません。", 380, taxY + 136);
+  ctx.fillText("今日も推せたことが明細です。", 380, taxY + 174);
+
+  let x = 190;
+  while (x < 560) {
+    const width = [3, 6, 2, 9, 4][Math.floor(x / 17) % 5];
+    ctx.fillRect(x, taxY + 208, width, 58);
+    x += width + 7;
+  }
+  ctx.font = "20px monospace";
+  ctx.fillText(receiptNo.replace("No.", ""), 380, taxY + 298);
+  return canvas;
+}
+
+document.getElementById("xBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("xBtn");
+  if (btn.disabled) return;
+  const result = render();
+  if (!result.list.length) {
+    setStatus("品目を1つ以上選んでから共有してください。");
+    return;
+  }
+  btn.disabled = true;
+  setStatus("画像を用意しています…");
+  // スマホだけファイル付き共有を使う。PC（Windows含む）ではWindows共有を出さない。
+  const isMobile = !/Windows/i.test(navigator.userAgent) &&
+    (window.matchMedia("(pointer: coarse)").matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent));
+  const intentUrl = "https://x.com/intent/post?text=" + encodeURIComponent(result.share);
+  try {
+    const key = JSON.stringify(result);
+    let canvas, blob, file;
+    if (cachedShare && cachedShare.key === key) {
+      ({canvas, blob, file} = cachedShare);
+    } else {
+      canvas = makeReceiptCanvas(result);
+      blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+      file = blob ? new File([blob], "oshikatsu-receipt.png", {type:"image/png"}) : null;
+    }
+    if (isMobile && file && navigator.share && navigator.canShare) {
+      try {
+        if (navigator.canShare({files:[file], text:result.share})) {
+          await navigator.share({files:[file], text:result.share});
+          setStatus("共有を終了しました。投稿できたか、共有先でご確認ください。");
+          return;
+        }
+      } catch (error) {
+        if (error && error.name === "AbortError") {
+          setStatus("共有をやめました。");
+          return;
+        }
+      }
+    }
+
+    // 2) パソコン等: 画像をコピーしてX投稿画面を開く（貼り付けで添付）
+    if (blob && navigator.clipboard && window.ClipboardItem) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({"image/png": Promise.resolve(blob)})]);
+        showShareGuide("画像をコピーしました", "", intentUrl);
+        setStatus("画像をコピーしました。Xの投稿画面で画像を貼り付けてください。");
+        return;
+      } catch (error) {
+        // コピー不可の場合は下の保存に落とす
+      }
+    }
+
+    // 3) コピーも不可の場合のみ: 画像を保存し、添付手順を大きく表示する
+    const saveUrl = canvas.toDataURL("image/png");
+    const link = document.createElement("a");
+    link.download = "oshikatsu-receipt.png";
+    link.href = saveUrl;
+    link.click();
+    const guideText = "コピーできなかったため、保存した画像（oshikatsu-receipt.png）を添付してください。";
+    showShareGuide("画像の保存を開始しました", guideText, intentUrl, saveUrl);
+    setStatus("画像の保存を開始しました。保存した画像をXに添付してください。");
+  } catch (error) {
+    setStatus("共有の準備に失敗しました。もう一度お試しください。");
+  } finally {
+    btn.disabled = !selectedItems().length;
+  }
+});
+
+document.getElementById("resetBtn").addEventListener("click", () => { if (confirm("入力をすべて消して最初から作りますか？")) location.reload(); });
+render();
+</script>
+</body>
+</html>
