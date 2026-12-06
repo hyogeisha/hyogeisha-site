@@ -29,6 +29,24 @@ a:hover{color:var(--navy)}
 :focus-visible{outline:2px solid var(--hanada);outline-offset:2px}
 .serif{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif}
 
+/* ---- site nav ---- */
+.site-nav{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 28px;padding-bottom:12px;border-bottom:1px solid var(--rule);font-size:15px}
+.site-nav a{color:var(--muted);text-decoration:none}
+.site-nav a:hover{color:var(--navy)}
+.site-nav a[aria-current="page"]{color:var(--navy);font-weight:700}
+
+/* ---- hero (top page) ---- */
+.hero{margin:8px 0 0}
+.hero h1{
+  margin:2px 0 0;
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  font-size:48px;font-weight:600;letter-spacing:.08em;line-height:1.2;color:var(--navy);
+}
+.hero .lead{margin:14px 0 0;font-size:18px;line-height:1.9}
+.hero .sub{margin:8px 0 0;color:var(--muted)}
+.more-link{margin:20px 0 0;font-size:15px}
+.more-link a{font-weight:700;text-underline-offset:3px}
+
 /* ---- masthead ---- */
 .masthead{display:flex;gap:18px;align-items:flex-start}
 .crest{flex:none;width:72px;height:72px}
