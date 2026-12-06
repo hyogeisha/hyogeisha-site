@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>綿毛、ひとつ｜風にのせて、花壇へ</title>
+<meta name="description" content="ボタンを長押しして風をため、離して綿毛を飛ばす小さな癒しゲーム。季節をめぐる5つの綿毛を花壇へ届け、5投の合計スコアを目指そう。風は毎回ランダムです。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="綿毛、ひとつ｜風にのせて、花壇へ">
+<meta property="og:description" content="風をためて、離すだけ。季節をめぐる5つの綿毛を花壇へ届け、5投の合計スコアを目指す小さな癒しゲーム。風は毎回ランダムです。">
+<meta property="og:url" content="https://hyogeisha.github.io/hyogeisha-site/apps/watage-hitotsu/play/">
+<meta property="og:image" content="https://hyogeisha.github.io/hyogeisha-site/apps/watage-hitotsu/play/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="綿毛、ひとつ のゲーム画面。丘のタンポポと花壇。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="綿毛、ひとつ｜風にのせて、花壇へ">
+<meta name="twitter:description" content="風をためて、離すだけ。季節をめぐる5つの綿毛を花壇へ届け、5投の合計スコアを目指す小さな癒しゲーム。風は毎回ランダムです。">
+<meta name="twitter:image" content="https://hyogeisha.github.io/hyogeisha-site/apps/watage-hitotsu/play/ogp.png">
+<style>
+  :root{
+    --ink:#263238; --sub:#5b6b62; --paper:#fffdf4; --accent:#e8873a;
+    --accent2:#4e9a6f; --line:#e5ddc4; --shadow:0 18px 50px rgba(60,70,40,.18);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 85% -10%, #ffe9b8 0%, rgba(255,233,184,0) 60%),
+      linear-gradient(180deg,#fdf6df 0%,#f3f7e4 55%,#e9f2dc 100%);
+    min-height:100dvh;
+    display:flex; flex-direction:column; align-items:center;
+    padding:20px 14px 28px;
+  }
+  header{text-align:center; max-width:880px}
+  .kicker{font-size:12px; letter-spacing:.35em; color:var(--sub); margin:0 0 6px}
+  h1{margin:0; font-size:clamp(30px,6vw,46px); letter-spacing:.06em; font-weight:800}
+  h1 .comma{color:var(--accent)}
+  .lead{margin:8px 0 0; color:var(--sub); font-size:clamp(13px,2.6vw,15px); line-height:1.7}
+  .stage{
+    width:min(920px,100%); margin-top:18px; background:var(--paper);
+    border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .hud{
+    display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; justify-content:space-between;
+    padding:12px 18px; border-bottom:1px solid var(--line); font-size:14px;
+  }
+  .hud b{font-size:17px}
+  .seeds{display:flex; gap:5px; align-items:center}
+  .seed-dot{width:11px;height:11px;border-radius:50%;background:#f4c95d;border:1px solid #d9a93b}
+  .seed-dot.used{background:#e8e2cc;border-color:#d8d0b4}
+  .seed-dot.bloomed{background:#e8873a;border-color:#c96a24}
+  .wind{color:var(--sub)}
+  .wind b{color:var(--ink)}
+  canvas{display:block; width:100%; height:auto; aspect-ratio:16/9; background:#cfe8f5; touch-action:none}
+  .panel{padding:16px 18px 18px}
+  .message{min-height:1.6em; margin:0 0 12px; font-size:15px; line-height:1.7; text-align:center}
+  .message strong{color:var(--accent)}
+  .gauge-wrap{height:14px; border-radius:999px; background:#efe8cf; border:1px solid var(--line); overflow:hidden; margin:0 auto 14px; max-width:520px}
+  .gauge{height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#9fd3a8,#f4c95d 60%,#e8873a);
+    transition:none}
+  .controls{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+  button{
+    font:inherit; cursor:pointer; border-radius:999px; border:1px solid transparent;
+    padding:13px 30px; font-size:16px; font-weight:700; letter-spacing:.04em;
+    transition:transform .08s ease, box-shadow .15s ease, background .15s ease;
+  }
+  button:focus-visible{outline:3px solid #7fb8d8; outline-offset:2px}
+  #blowBtn{ -webkit-touch-callout:none;
+    background:linear-gradient(180deg,#f6a24e,#e8873a); color:#3a2408;
+    box-shadow:0 8px 20px rgba(232,135,58,.35); user-select:none; touch-action:none;
+    min-width:min(320px,86vw);
+  }
+  #blowBtn:active:not(:disabled){transform:scale(.97)}
+  #blowBtn:disabled{background:#ddd6bd; box-shadow:none; cursor:default}
+  .ghost{background:#fff; border-color:var(--line); color:var(--ink); font-weight:600; padding:12px 22px; font-size:14px}
+  .ghost:hover{border-color:#cdbf92}
+  .hint{margin:12px 0 0; text-align:center; color:var(--sub); font-size:12.5px; line-height:1.7}
+  .result{display:none; text-align:center; padding:6px 0 2px}
+  .result.show{display:block}
+  .result .score{font-size:clamp(26px,5vw,36px); font-weight:800; margin:2px 0}
+  .result .word{color:var(--sub); margin:0 0 14px; line-height:1.8}
+  .log-strip{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:0 auto 16px; max-width:640px}
+  .log-cell{min-width:96px; padding:9px 10px; border:1px solid var(--line); border-radius:14px; background:#fff; font-size:13px; color:var(--sub)}
+  .log-cell b{display:block; color:var(--ink); font-size:16px; margin-top:2px}
+  .ranking{max-width:420px; margin:0 auto 16px; text-align:left; border:1px solid var(--line); border-radius:14px; background:#fff; padding:12px 16px}
+  .ranking h2{font-size:15px; margin:0 0 4px}
+  .ranking .note{font-size:12px; color:var(--sub); margin:0 0 8px; line-height:1.6}
+  .ranking ol{margin:0; padding-left:1.6em; line-height:1.9; font-size:14px}
+  .ranking li.current{font-weight:800; color:#a34d0d}
+  .ranking .clear{margin-top:8px; padding:6px 14px; font-size:12px}
+  footer{margin-top:16px; color:var(--sub); font-size:12px; text-align:center; line-height:1.8; max-width:760px}
+  @media (max-width:560px){
+    .hud{font-size:13px; padding:10px 14px}
+    .panel{padding:14px 14px 16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">WATAGE, HITOTSU</p>
+  <h1>綿毛<span class="comma">、</span>ひとつ</h1>
+  <p class="lead">風をためて、離すだけ。季節をめぐる5つの綿毛を、花壇へ届けてください。<br>旗のなびきが、そのときの風です。風は投げるたびに変わります。</p>
+</header>
+
+<main class="stage" aria-label="綿毛、ひとつ ゲーム画面">
+  <div class="hud">
+    <div class="seeds" id="seedDots" aria-label="残りの綿毛"></div>
+    <div class="wind">季節：<b id="seasonLabel">春</b>　風：<b id="windLabel">—</b></div>
+    <div>咲いた花 <b id="bloomCount">0</b> / 5　得点 <b id="scoreCount">0.0</b></div>
+  </div>
+  <canvas id="game" width="1280" height="720" aria-label="丘とタンポポと花壇の絵"></canvas>
+  <div class="panel">
+    <p class="message" id="message" role="status" aria-live="polite">ボタンを長押しして風をため、離すと綿毛が飛びます。</p>
+    <div class="gauge-wrap" aria-hidden="true"><div class="gauge" id="gauge"></div></div>
+    <div class="controls" id="playControls">
+      <button id="blowBtn" type="button">長押しで風をためる</button>
+    </div>
+    <div class="result" id="resultBox">
+      <p class="score" id="resultScore"></p>
+      <p class="word" id="resultWord"></p>
+      <div class="log-strip" id="logStrip" aria-label="5つの綿毛の記録"></div>
+      <div class="ranking" id="rankingBox" aria-label="自分の記録ランキング"></div>
+      <div class="controls">
+        <button class="ghost" id="againBtn" type="button">もう一度</button>
+        <button class="ghost" id="shareBtn" type="button">結果をコピー</button>
+        <button class="ghost" id="xBtn" type="button">Xで共有</button>
+      </div>
+    </div>
+    <p class="hint">ゲージは満タンになると戻ってきます。キーボード：スペース長押しでも飛ばせます。花壇の真ん中に近いほど高得点（小数第1位まで）。風は毎回ランダムです。記録はこのブラウザ内に保存され、自動では送信されません。共有ボタンを押した場合のみ、結果文が共有先へ送られます。</p>
+  </div>
+</main>
+
+<footer>季節は春から次の春へ。届かなくても、綿毛はどこかで芽を出すかもしれません。</footer>
+
+<script>
+"use strict";
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const W = canvas.width, H = canvas.height;
+const GROUND_Y = 610;
+const FLOWER = { x: 215, y: 470 };           // タンポポの綿毛の位置
+const TOTAL = 5;
+
+const messageEl = document.getElementById("message");
+const gaugeEl = document.getElementById("gauge");
+const blowBtn = document.getElementById("blowBtn");
+const windLabel = document.getElementById("windLabel");
+const seasonLabel = document.getElementById("seasonLabel");
+const bloomCountEl = document.getElementById("bloomCount");
+const scoreCountEl = document.getElementById("scoreCount");
+const seedDotsEl = document.getElementById("seedDots");
+const resultBox = document.getElementById("resultBox");
+const playControls = document.getElementById("playControls");
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let state = "ready";        // ready | charging | flying | landed | done
+let charge = 0;             // 0..1
+let chargeDir = 1;
+let wind = 0;               // -1..1（正=追い風）
+let seedIndex = 0;
+let blooms = 0;
+let score = 0;
+let results = [];           // "bloom" | "miss"
+let bed = { x: 900, w: 190 };   // 花壇
+let seed = null;            // 飛行中の綿毛
+let particles = [];
+let bloomsOnBed = [];       // 咲いた花の位置
+let clouds = [];
+let grassSeed = [];
+let lastTime = performance.now();
+let lastLanding = null;
+let throwLog = [];          // {season, meters, bloom, pts}
+let myRank = null;          // 自分の記録の中での今回の順位（同点は同順位）
+let myIndex = -1;
+let myTotal = 0;
+let saveOk = true;
+const RECORD_KEY = "watage-hitotsu-records-v1";
+function fmtScore(v){ return (Math.round(v * 10) / 10).toFixed(1); }
+function validRecord(r){
+  return r && isFinite(r.score) && r.score >= 0 && r.score <= 500 &&
+    Number.isInteger(r.blooms) && r.blooms >= 0 && r.blooms <= 5 && isFinite(r.at) && r.at > 0;
+}
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(RECORD_KEY);
+    if (!raw) return { total: 0, records: [], broken: false };
+    const data = JSON.parse(raw);
+    if (Array.isArray(data)) return { total: data.length, records: data.filter(validRecord), broken: false };
+    if (data && Array.isArray(data.records)) return { total: Math.max(data.total|0, data.records.length), records: data.records.filter(validRecord), broken: false };
+    return { total: 0, records: [], broken: true };
+  }catch(e){ return { total: 0, records: [], broken: true }; }
+}
+function saveRecord(){
+  const store = loadStore();
+  const entry = { score: Math.round(score * 10) / 10, blooms: blooms, at: Date.now() };
+  const records = store.records.concat([entry]);
+  records.sort((a, b) => b.score - a.score || b.blooms - a.blooms || a.at - b.at);
+  myIndex = records.indexOf(entry);
+  myRank = 1 + records.filter(r => r.score > entry.score).length;
+  myTotal = store.total + 1;
+  saveOk = !store.broken;
+  if (saveOk){
+    try{ localStorage.setItem(RECORD_KEY, JSON.stringify({ total: myTotal, records: records.slice(0, 50) })); }
+    catch(e){ saveOk = false; }
+  }
+  return records;
+}
+const SEASONS = [
+  { name:"春", tint:"rgba(255,183,197,.16)", sky:["#a8d8f0","#d8eef7","#fdf3d8"] },
+  { name:"夏", tint:"rgba(64,170,220,.10)", sky:["#7ec8ee","#cdeffb","#fff6cf"] },
+  { name:"秋", tint:"rgba(232,135,58,.16)", sky:["#b7d3e8","#f2e3c2","#fde8c8"] },
+  { name:"冬", tint:"rgba(210,228,245,.28)", sky:["#b9cfe2","#e2edf6","#f7f3e8"] },
+  { name:"次の春", tint:"rgba(255,183,197,.20)", sky:["#a8d8f0","#dcf2e4","#fdf3d8"] }
+];
+function currentSeason(){ return SEASONS[Math.min(seedIndex, TOTAL - 1)]; }
+let audioCtx = null;
+
+function rand(a, b){ return a + Math.random() * (b - a); }
+
+function initScenery(){
+  clouds = Array.from({length:6}, () => ({ x: rand(0,W), y: rand(40,200), s: rand(.6,1.4), v: rand(4,11) }));
+  grassSeed = Array.from({length:130}, () => ({ x: rand(0,W), h: rand(10,30), lean: rand(-4,4), tone: Math.random() }));
+}
+
+function newRound(){
+  // 風は毎回ランダム（#34-watage-wind v1）
+  wind = (Math.floor(Math.random() * 21) - 10) / 10;   // -1.0〜1.0、0.1刻みで均等（無風あり）
+  bed.w = 150 + Math.random() * 60;
+  // 花壇は、その風で届く範囲に置く（届かない回を作らない）
+  const center = Math.max(500, Math.min(1040, 740 + wind * 160 + (Math.random() * 120 - 60)));
+  bed.x = Math.max(430, Math.min(W - bed.w - 40, center - bed.w / 2));
+  const dir = wind > 0 ? "追い風" : "向かい風";
+  const strength = Math.abs(wind) < 0.35 ? "そよ風" : Math.abs(wind) < 0.7 ? "ほどよい風" : "強い風";
+  windLabel.textContent = wind === 0 ? "無風" : dir + "・" + strength;
+  seasonLabel.textContent = currentSeason().name;
+  charge = 0; chargeDir = 1;
+  gaugeEl.style.width = "0%";
+  state = "ready";
+  blowBtn.disabled = false;
+  blowBtn.textContent = "長押しで風をためる";
+}
+
+function resetGame(){
+  seedIndex = 0; blooms = 0; score = 0; myRank = null; myIndex = -1; myTotal = 0; results = []; bloomsOnBed = []; lastLanding = null; particles = []; seed = null; throwLog = [];
+  resultBox.classList.remove("show");
+  playControls.style.display = "";
+  updateHud();
+  newRound();
+  messageEl.textContent = "ボタンを長押しして風をため、離すと綿毛が飛びます。";
+}
+
+function updateHud(){
+  bloomCountEl.textContent = String(blooms);
+  scoreCountEl.textContent = fmtScore(score);
+  seedDotsEl.innerHTML = "";
+  for (let i = 0; i < TOTAL; i++){
+    const d = document.createElement("span");
+    d.className = "seed-dot" + (i < results.length ? (results[i] === "bloom" ? " bloomed" : " used") : "");
+    seedDotsEl.appendChild(d);
+  }
+}
+
+function beep(freq, dur, type, gain){
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){ /* 音が出なくても遊べる */ }
+}
+
+function launch(){
+  const power = 0.25 + charge * 0.95;                 // ため具合
+  seed = {
+    x: FLOWER.x, y: FLOWER.y,
+    vx: 340 * power + wind * 30,
+    vy: -(330 * power) - 60,
+    rot: 0, trail: [], age: 0
+  };
+  state = "flying";
+  blowBtn.disabled = true;
+  blowBtn.textContent = "飛んでいます…";
+  messageEl.textContent = "いってらっしゃい。";
+  beep(660, 0.25, "sine", 0.04);
+  spawnPuff(FLOWER.x, FLOWER.y, 14);
+}
+
+function spawnPuff(x, y, n){
+  if (reduceMotion) n = Math.min(n, 4);
+  for (let i = 0; i < n; i++){
+    particles.push({ x, y, vx: rand(-40, 90), vy: rand(-70, 10), life: rand(.6, 1.4), t: 0, r: rand(2, 5) });
+  }
+}
+
+function landSeed(){
+  const x = seed.x;
+  const inBed = x >= bed.x && x <= bed.x + bed.w;
+  const meters = Math.max(0, (x - FLOWER.x) / 50);
+  const logEntry = { season: currentSeason().name, meters: meters, bloom: inBed, pts: 0 };
+  throwLog.push(logEntry);
+  seedIndex++;
+  if (inBed){
+    const center = bed.x + bed.w / 2;
+    const closeness = 1 - Math.abs(x - center) / (bed.w / 2);   // 0..1
+    // 着地位置（真ん中からの距離）で決まる小数得点：真ん中100.0点、花壇の端60.0点
+    const pts = Math.round((60 + closeness * 40) * 10) / 10;
+    logEntry.pts = pts;
+    blooms++; score = Math.round((score + pts) * 10) / 10; results.push("bloom");
+    bloomsOnBed.push({ x: x, hue: [42, 18, 330, 265, 200][bloomsOnBed.length % 5], grow: 0 });
+    messageEl.innerHTML = closeness > 0.8
+      ? "<strong>真ん中に届きました。</strong> " + meters.toFixed(1) + "m・+" + fmtScore(pts) + "点。きっと立派に咲きます。"
+      : "<strong>花壇に届きました。</strong> " + meters.toFixed(1) + "m・+" + fmtScore(pts) + "点。";
+    beep(880, 0.35, "sine", 0.05); setTimeout(() => beep(1174, 0.4, "sine", 0.045), 120);
+    spawnPuff(x, GROUND_Y - 6, 18);
+  } else {
+    results.push("miss");
+    const near = x < bed.x ? bed.x - x : x - (bed.x + bed.w);
+    messageEl.textContent = meters.toFixed(1) + "m。" + (near < 70
+      ? "あと少しでした。でも、丘の上も悪くない場所です。"
+      : (x < bed.x ? "風に押し戻されました。次はもう少し強く。" : "遠くまで飛びました。次は少し弱く。"));
+    beep(392, 0.3, "sine", 0.035);
+  }
+  seed = null;
+  lastLanding = x;
+  gaugeEl.style.width = "0%";
+  blowBtn.textContent = "着地しました";
+  updateHud();
+  state = "landed";
+  setTimeout(() => {
+    if (seedIndex >= TOTAL) finishGame();
+    else { newRound(); messageEl.textContent += "　季節は" + currentSeason().name + "へ。次の綿毛です。"; }
+  }, 1400);
+}
+
+function finishGame(){
+  state = "done";
+  playControls.style.display = "none";
+  gaugeEl.style.width = "0%";
+  const word =
+    blooms === 5 ? "五つとも花壇へ。春が楽しみですね。" :
+    blooms >= 3  ? "花壇がにぎやかになりました。" :
+    blooms >= 1  ? "ひとつ咲けば、そこから増えていきます。" :
+                   "今日は風が気まぐれでした。もう一度、どうぞ。";
+  const records = saveRecord();
+  document.getElementById("resultScore").textContent = "5投の合計 " + fmtScore(score) + "点";
+  const rankBox = document.getElementById("rankingBox");
+  rankBox.innerHTML = "";
+  const rh = document.createElement("h2");
+  rh.textContent = "自分の記録ランキング";
+  rankBox.appendChild(rh);
+  const note = document.createElement("p");
+  note.className = "note";
+  note.textContent = saveOk
+    ? "このブラウザに保存された自分の記録だけの順位です（全国ランキングではありません。同点は同順位）。今回は自分の記録で" + myRank + "位／" + myTotal + "回中。"
+    : "記録を保存できませんでした。今回の結果のみ表示しています（全国ランキングではありません）。";
+  rankBox.appendChild(note);
+  const ol = document.createElement("ol");
+  records.slice(0, 5).forEach((r, i) => {
+    const li = document.createElement("li");
+    if (i === myIndex) li.className = "current";
+    const d = new Date(r.at);
+    li.textContent = fmtScore(r.score) + "点（咲いた花 " + r.blooms + " / 5・" + (d.getMonth() + 1) + "/" + d.getDate() + "）" + (i === myIndex ? " ← 今回" : "");
+    ol.appendChild(li);
+  });
+  rankBox.appendChild(ol);
+  if (myIndex >= 5){
+    const cur = document.createElement("p");
+    cur.className = "note";
+    cur.textContent = "今回：" + fmtScore(score) + "点（自分の記録で" + myRank + "位／" + myTotal + "回中）";
+    rankBox.appendChild(cur);
+  }
+  if (saveOk){
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button"; clearBtn.className = "ghost clear"; clearBtn.textContent = "自分の記録を消す";
+    clearBtn.addEventListener("click", () => {
+      try{ localStorage.removeItem(RECORD_KEY); }catch(e){}
+      note.textContent = "自分の記録を消しました。";
+      ol.innerHTML = ""; clearBtn.remove();
+    });
+    rankBox.appendChild(clearBtn);
+  }
+  document.getElementById("resultWord").textContent = word + "　咲いた花 " + blooms + " / 5。";
+  const strip = document.getElementById("logStrip");
+  strip.innerHTML = "";
+  throwLog.forEach(entry => {
+    const cell = document.createElement("div");
+    cell.className = "log-cell";
+    cell.textContent = entry.season + (entry.bloom ? "・花壇" : "");
+    const b = document.createElement("b");
+    b.textContent = entry.meters.toFixed(1) + "m・" + fmtScore(entry.pts) + "点";
+    cell.appendChild(b);
+    strip.appendChild(cell);
+  });
+  resultBox.classList.add("show");
+  messageEl.textContent = "おつかれさまでした。";
+  blowBtn.disabled = true;
+}
+
+function shareText(){
+  // 共有文：ゲーム名・結果（5投の合計スコア中心、咲いた花）・一文・遊べるリンク（自動投稿はしない）
+  return "「綿毛、ひとつ」5投の合計 " + fmtScore(score) + "点（咲いた花 " + blooms + " / 5" + (myRank ? "・自分の記録で" + myRank + "位／" + myTotal + "回中" : "") + "）\n" +
+    "届かなくても、綿毛はどこかで芽を出すかもしれません。\n" +
+    "https://hyogeisha.github.io/hyogeisha-site/apps/watage-hitotsu/play/";
+}
+
+/* ---------- 入力 ---------- */
+function startCharge(){
+  if (state !== "ready") return;
+  state = "charging"; charge = 0; chargeDir = 1;
+  blowBtn.textContent = "離すと飛びます";
+}
+function endCharge(){
+  if (state !== "charging") return;
+  launch();
+}
+blowBtn.addEventListener("pointerdown", e => { e.preventDefault(); blowBtn.setPointerCapture(e.pointerId); startCharge(); });
+blowBtn.addEventListener("pointerup", endCharge);
+blowBtn.addEventListener("pointercancel", () => { if (state === "charging"){ state = "ready"; charge = 0; gaugeEl.style.width = "0%"; blowBtn.textContent = "長押しで風をためる"; } });
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" && !e.repeat && (state === "ready")){ e.preventDefault(); startCharge(); }
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "Space" && state === "charging"){ e.preventDefault(); endCharge(); }
+});
+document.getElementById("againBtn").addEventListener("click", resetGame);
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("shareBtn");
+  try{
+    await navigator.clipboard.writeText(shareText());
+    btn.textContent = "コピーしました";
+  }catch(e){
+    btn.textContent = "コピーできませんでした";
+  }
+  setTimeout(() => btn.textContent = "結果をコピー", 2000);
+});
+document.getElementById("xBtn").addEventListener("click", () => {
+  const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText());
+  window.open(url, "_blank", "noopener");
+});
+
+/* ---------- 描画 ---------- */
+function drawSky(t){
+  const season = currentSeason();
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, season.sky[0]); g.addColorStop(0.55, season.sky[1]); g.addColorStop(1, season.sky[2]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // 太陽
+  const sun = ctx.createRadialGradient(1120, 110, 10, 1120, 110, 150);
+  sun.addColorStop(0, "rgba(255,236,170,.95)"); sun.addColorStop(0.35, "rgba(255,224,130,.55)"); sun.addColorStop(1, "rgba(255,224,130,0)");
+  ctx.fillStyle = sun; ctx.fillRect(920, 0, 360, 320);
+  ctx.fillStyle = "#ffe9a8";
+  ctx.beginPath(); ctx.arc(1120, 110, 44, 0, Math.PI * 2); ctx.fill();
+  // 雲
+  ctx.fillStyle = "rgba(255,255,255,.9)";
+  for (const c of clouds){
+    const x = ((c.x + t * c.v * (1 + wind * 0.8)) % (W + 260)) - 130;
+    ctx.beginPath();
+    ctx.ellipse(x, c.y, 62 * c.s, 24 * c.s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 42 * c.s, c.y + 6 * c.s, 44 * c.s, 19 * c.s, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - 44 * c.s, c.y + 8 * c.s, 40 * c.s, 17 * c.s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 遠くの丘
+  ctx.fillStyle = "#b9d9a8";
+  ctx.beginPath(); ctx.moveTo(0, GROUND_Y);
+  ctx.quadraticCurveTo(300, GROUND_Y - 130, 640, GROUND_Y - 60);
+  ctx.quadraticCurveTo(980, GROUND_Y - 120, W, GROUND_Y - 40);
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+}
+
+function drawGround(t){
+  const g = ctx.createLinearGradient(0, GROUND_Y, 0, H);
+  g.addColorStop(0, "#8fc97a"); g.addColorStop(1, "#6db35c");
+  ctx.fillStyle = g; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+  // 草
+  ctx.lineWidth = 2.4; ctx.lineCap = "round";
+  for (const s of grassSeed){
+    const sway = Math.sin(t * 1.6 + s.x * 0.05) * (3 + Math.abs(wind) * 7) * (wind >= 0 ? 1 : -1);
+    ctx.strokeStyle = s.tone > 0.5 ? "#5da34e" : "#79bc66";
+    ctx.beginPath();
+    ctx.moveTo(s.x, GROUND_Y + 14);
+    ctx.quadraticCurveTo(s.x + s.lean, GROUND_Y + 14 - s.h * 0.6, s.x + s.lean + sway, GROUND_Y + 14 - s.h);
+    ctx.stroke();
+  }
+}
+
+function drawBed(){
+  // 土
+  ctx.fillStyle = "#8a6242";
+  roundRect(bed.x - 8, GROUND_Y - 4, bed.w + 16, 34, 12); ctx.fill();
+  ctx.fillStyle = "#75522f";
+  for (let i = 0; i < 9; i++){
+    const x = bed.x + 12 + i * (bed.w - 24) / 8;
+    ctx.beginPath(); ctx.ellipse(x, GROUND_Y + 12, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // 木の縁
+  ctx.fillStyle = "#b08355";
+  roundRect(bed.x - 14, GROUND_Y + 22, bed.w + 28, 14, 6); ctx.fill();
+  // 真ん中の目印（小さな札）
+  const cx = bed.x + bed.w / 2;
+  ctx.strokeStyle = "#9a7448"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(cx, GROUND_Y + 20); ctx.lineTo(cx, GROUND_Y - 34); ctx.stroke();
+  ctx.fillStyle = "#fff6dd";
+  roundRect(cx - 26, GROUND_Y - 62, 52, 30, 6); ctx.fill();
+  ctx.strokeStyle = "#d9c48f"; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = "#8a6d3b"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("花壇", cx, GROUND_Y - 46);
+  // 咲いた花
+  for (const b of bloomsOnBed){
+    b.grow = Math.min(1, b.grow + 0.02);
+    drawFlower(b.x, GROUND_Y + 6, 34 * b.grow, b.hue);
+  }
+}
+
+function drawFlower(x, baseY, h, hue){
+  if (h <= 2) return;
+  ctx.strokeStyle = "#4e8a4a"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(x, baseY);
+  ctx.quadraticCurveTo(x + 4, baseY - h * 0.6, x, baseY - h); ctx.stroke();
+  // 葉
+  ctx.fillStyle = "#5da34e";
+  ctx.beginPath(); ctx.ellipse(x + 9, baseY - h * 0.35, 10, 4.5, -0.5, 0, Math.PI * 2); ctx.fill();
+  // 花びら
+  const cy = baseY - h - 6;
+  ctx.fillStyle = "hsl(" + hue + ",80%,72%)";
+  for (let i = 0; i < 6; i++){
+    const a = i / 6 * Math.PI * 2;
+    ctx.beginPath();
+    ctx.ellipse(x + Math.cos(a) * 10, cy + Math.sin(a) * 10, 9, 6, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#f6c945";
+  ctx.beginPath(); ctx.arc(x, cy, 6.5, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawDandelion(t){
+  const sway = Math.sin(t * 1.3) * (2 + Math.abs(wind) * 5) * (wind >= 0 ? 1 : -1);
+  const topX = FLOWER.x + sway, topY = FLOWER.y;
+  // 茎
+  ctx.strokeStyle = "#5d9a52"; ctx.lineWidth = 7; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(FLOWER.x - 6, GROUND_Y + 16);
+  ctx.quadraticCurveTo(FLOWER.x - 14, (GROUND_Y + topY) / 2, topX, topY + 16); ctx.stroke();
+  // 葉
+  ctx.fillStyle = "#6db35c";
+  for (const [dx, a] of [[-46, -0.35], [34, 0.3], [-20, -0.12]]){
+    ctx.beginPath();
+    ctx.ellipse(FLOWER.x + dx, GROUND_Y + 8, 44, 13, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // 綿毛の球（残り数で少し小さく）
+  const remain = TOTAL - seedIndex - (state === "flying" ? 1 : 0);
+  const R = 34 + remain * 5;
+  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 46; i++){
+    const a = i / 46 * Math.PI * 2 + Math.sin(t + i) * 0.03;
+    const r = R * (0.82 + 0.18 * Math.sin(i * 7.3));
+    ctx.beginPath();
+    ctx.moveTo(topX, topY);
+    ctx.lineTo(topX + Math.cos(a) * r, topY + Math.sin(a) * r);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.95)";
+    ctx.beginPath(); ctx.arc(topX + Math.cos(a) * r, topY + Math.sin(a) * r, 2.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = "#e8dcc0";
+  ctx.beginPath(); ctx.arc(topX, topY, 9, 0, Math.PI * 2); ctx.fill();
+  // 旗（風向き）
+  const fx = 96, fy = GROUND_Y;
+  ctx.strokeStyle = "#8a6d3b"; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(fx, fy + 16); ctx.lineTo(fx, fy - 150); ctx.stroke();
+  const wave = Math.sin(t * (4 + Math.abs(wind) * 6)) * 6;
+  const dir = wind >= 0 ? 1 : -1;
+  const len = 34 + Math.abs(wind) * 46;
+  ctx.fillStyle = "#e8873a";
+  ctx.beginPath();
+  ctx.moveTo(fx, fy - 150);
+  ctx.quadraticCurveTo(fx + dir * len * 0.55, fy - 146 + wave, fx + dir * len, fy - 134 + wave * 1.4);
+  ctx.quadraticCurveTo(fx + dir * len * 0.55, fy - 124 + wave, fx, fy - 118);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawSeed(){
+  if (!seed) return;
+  // 軌跡
+  ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2.4; ctx.setLineDash([2, 7]); ctx.lineCap = "round";
+  ctx.beginPath();
+  seed.trail.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke(); ctx.setLineDash([]);
+  // 綿毛
+  const { x, y } = seed;
+  ctx.strokeStyle = "rgba(255,255,255,.98)"; ctx.lineWidth = 2;
+  for (let i = 0; i < 12; i++){
+    const a = -Math.PI / 2 + (i - 5.5) * 0.24 + Math.sin(seed.rot + i) * 0.08;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    ctx.lineTo(x + Math.cos(a) * 17, y + Math.sin(a) * 17); ctx.stroke();
+  }
+  ctx.strokeStyle = "#c9b98a"; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 2, y + 13); ctx.stroke();
+  ctx.fillStyle = "#a98d55";
+  ctx.beginPath(); ctx.ellipse(x + 2.5, y + 16, 3.4, 5, 0.2, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawParticles(dt){
+  particles = particles.filter(p => (p.t += dt) < p.life);
+  for (const p of particles){
+    p.x += (p.vx + wind * 40) * dt; p.y += p.vy * dt; p.vy += 26 * dt;
+    ctx.fillStyle = "rgba(255,255,255," + (0.85 * (1 - p.t / p.life)).toFixed(3) + ")";
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function roundRect(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+/* ---------- ループ ---------- */
+function frame(now){
+  const dt = Math.min(0.033, (now - lastTime) / 1000);
+  lastTime = now;
+  const t = reduceMotion ? 0 : now / 1000;
+
+  if (state === "charging"){
+    charge += chargeDir * dt / 1.15;               // 約1.15秒で満タン、往復する
+    if (charge >= 1){ charge = 1; chargeDir = -1; }
+    if (charge <= 0){ charge = 0; chargeDir = 1; }
+    gaugeEl.style.width = (charge * 100).toFixed(1) + "%";
+  }
+  if (state === "flying" && seed){
+    // 固定刻みで計算し、画面の更新速度で着地が変わらないようにする
+    let remain = dt;
+    while (remain > 0 && state === "flying" && seed){
+      const step = Math.min(remain, 1 / 120);
+      remain -= step;
+      seed.age += step;
+      seed.vy += 300 * step;
+      seed.vx += wind * 70 * step;
+      seed.vx *= (1 - 0.32 * step);
+      seed.vy *= (1 - 0.55 * step);
+      seed.vy += Math.sin(seed.age * 3.1) * 26 * step;
+      seed.x += seed.vx * step;
+      seed.y += seed.vy * step;
+      seed.rot += step * 2;
+      if (seed.y >= GROUND_Y + 4 || seed.x > W + 30 || seed.x < -30){
+        seed.y = Math.min(seed.y, GROUND_Y + 4);
+        seed.x = Math.max(16, Math.min(W - 16, seed.x));
+        landSeed();
+      }
+    }
+    if (seed){ seed.trail.push({ x: seed.x, y: seed.y }); if (seed.trail.length > 46) seed.trail.shift(); }
+  }
+
+  drawSky(t);
+  drawGround(t);
+  ctx.fillStyle = currentSeason().tint; ctx.fillRect(0, 0, W, H);
+  drawBed();
+  if (lastLanding !== null && state !== "flying"){ ctx.fillStyle = "rgba(38,50,56,.55)"; ctx.beginPath(); ctx.ellipse(lastLanding, GROUND_Y + 16, 12, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.font = "12px sans-serif"; ctx.textAlign = "center"; ctx.fillText("前回", lastLanding, GROUND_Y + 34); }
+  drawDandelion(t);
+  drawSeed();
+  drawParticles(dt);
+  requestAnimationFrame(frame);
+}
+
+initScenery();
+resetGame();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
