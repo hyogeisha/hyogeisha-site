@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>言い訳検品所｜その言い訳、通りますか</title>
+<meta name="description" content="遅刻・既読スルー・締切・会議。場面を選ぶと、言い訳を検品して信用度と合否スタンプを出します。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="言い訳検品所｜その言い訳、通りますか">
+<meta property="og:description" content="場面を選ぶだけ。言い訳の信用度と合否スタンプが出ます。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://hyogeisha.github.io/hyogeisha-site/apps/iwake-kenpin/play/">
+<meta property="og:image" content="https://hyogeisha.github.io/hyogeisha-site/apps/iwake-kenpin/play/ogp.png">
+<meta name="twitter:card" content="summary">
+<style>
+:root{--ink:#20242b;--sub:#68707d;--paper:#f7f5ee;--card:#fff;--red:#c93a32;--blue:#2456a6;--line:#ddd8c9;--ok:#1d7a4f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--paper);color:var(--ink)}
+main{max-width:640px;margin:0 auto;padding:28px 18px 56px}
+.kicker{font-size:12px;letter-spacing:.28em;color:var(--red);font-weight:700;text-align:center}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.08;text-align:center;margin:10px 0 8px;letter-spacing:.02em}
+.lead{text-align:center;color:var(--sub);line-height:1.7;margin:0 0 24px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 36px rgba(40,36,20,.10)}
+.label{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--sub);margin-bottom:10px}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.scene{appearance:none;border:2px solid var(--line);background:#fff;border-radius:14px;padding:16px 10px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer}
+.scene small{display:block;font-size:12px;font-weight:400;color:var(--sub);margin-top:4px}
+.scene[aria-pressed="true"]{border-color:var(--blue);background:#eef3fc}
+.inspect{width:100%;margin-top:16px;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:18px;font-weight:800;padding:17px;cursor:pointer}
+.inspect:active{transform:translateY(1px)}
+.result{display:none;margin-top:20px;border-top:2px dashed var(--line);padding-top:18px;position:relative}
+.result.show{display:block}
+.excuse{font-size:clamp(20px,5.6vw,27px);font-weight:800;line-height:1.55;margin:6px 0 14px;padding-right:92px;min-height:76px}
+.meta{display:flex;gap:10px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;background:#fbfaf6}
+.pill b{font-size:16px}
+.meter{height:12px;background:#ece8db;border-radius:999px;overflow:hidden;margin:14px 0 6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),#e0a32e,var(--ok));transition:width .6s ease}
+.verdict{color:var(--sub);font-size:14px;line-height:1.7}
+.stamp{position:absolute;right:2px;top:14px;width:92px;height:92px;border:4px solid var(--red);border-radius:50%;color:var(--red);display:grid;place-items:center;text-align:center;font-weight:900;font-size:19px;line-height:1.2;transform:rotate(10deg);opacity:.92;background:rgba(255,255,255,.72);pointer-events:none}
+.stamp.ok{border-color:var(--ok);color:var(--ok)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.actions button{border-radius:12px;padding:14px 8px;font-size:15px;font-weight:800;cursor:pointer}
+.copy{border:2px solid var(--ink);background:#fff;color:var(--ink)}
+.share{border:2px solid var(--ink);background:var(--ink);color:#fff}
+.note{text-align:center;color:var(--sub);font-size:12px;line-height:1.7;margin-top:18px}
+@media (max-width:420px){.stamp{width:76px;height:76px;font-size:16px}.excuse{padding-right:78px}}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.own{width:100%;margin-top:12px;border:2px solid var(--line);border-radius:12px;padding:14px;font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">IWAKE KENPIN-SHO</div>
+  <h1>言い訳検品所</h1>
+  <p class="lead">その言い訳、通りますか。<br>場面を選んで、検品してください。</p>
+  <section class="card">
+    <div class="label">場面を選ぶ</div>
+    <div class="scenes" id="scenes">
+      <button class="scene" data-scene="late" aria-pressed="true">遅刻<small>電車のせいにしたい</small></button>
+      <button class="scene" data-scene="read" aria-pressed="false">既読スルー<small>返信が遅れた</small></button>
+      <button class="scene" data-scene="deadline" aria-pressed="false">締切<small>まだ終わっていない</small></button>
+      <button class="scene" data-scene="meeting" aria-pressed="false">会議<small>聞いていなかった</small></button>
+    </div>
+    <input class="own" id="own" maxlength="60" placeholder="自分の言い訳を入れる（任意・60字まで）">
+    <button class="inspect" id="inspect">検品する</button>
+    <div class="result" id="result" aria-live="polite">
+      <div class="stamp" id="stamp">要再提出</div>
+      <div class="label">検品結果</div>
+      <p class="excuse" id="excuse"></p>
+      <div class="meta">
+        <span class="pill">信用度 <b id="score">0</b>%</span>
+        <span class="pill">検品番号 <b id="number">No.0000</b></span>
+      </div>
+      <div class="meter"><i id="meter"></i></div>
+      <p class="verdict" id="verdict"></p>
+      <div class="actions">
+        <button class="copy" id="copy">結果をコピー</button>
+        <button class="share" id="share">Xで共有</button>
+      </div>
+    </div>
+  </section>
+  <p class="note">これは冗談用の検品です。遅れたときは、まず「すみません」の一言を。<br>入力した言い訳は保存・送信されません。</p>
+</main>
+<script>
+"use strict";
+const DATA = {
+  late: [
+    ["電車が、来るはずの顔をして来ませんでした。", 62],
+    ["目覚ましは鳴りました。私が、聞こえないふりをしました。", 18],
+    ["家を出た瞬間、忘れ物が私を呼び戻しました。", 47],
+    ["信号が全部、私にだけ赤でした。", 33],
+    ["靴ひもがほどけたので、人生を見直していました。", 9]
+  ],
+  read: [
+    ["返信を考えすぎて、返信の時期を逃しました。", 71],
+    ["通知は見ました。心が、まだ開封していませんでした。", 44],
+    ["打っては消し、打っては消し、結局消しました。", 58],
+    ["スマホが私の代わりに既読をつけました。", 21],
+    ["返事は頭の中では、もう三往復しています。", 66]
+  ],
+  deadline: [
+    ["完成はしています。私の中でだけ。", 26],
+    ["あと少し、が三日続いています。", 39],
+    ["資料は揃いました。やる気が未着です。", 15],
+    ["締切が近づくほど、部屋が片付きます。", 52],
+    ["最後の確認で、最初の誤りを見つけました。", 74]
+  ],
+  meeting: [
+    ["聞いていました。理解が、後から来る予定です。", 48],
+    ["うなずきは本物でした。中身は未確認です。", 31],
+    ["メモはあります。読めるかどうかは別です。", 57],
+    ["重要なところで、ペンのインクが切れました。", 36],
+    ["質問はあります。何を聞くかは、まだありません。", 64]
+  ]
+};
+const NAMES = {late:"遅刻", read:"既読スルー", deadline:"締切", meeting:"会議"};
+let scene = "late";
+let lastText = "";
+let lastPick = "";
+const $ = id => document.getElementById(id);
+document.querySelectorAll(".scene").forEach(btn => {
+  btn.addEventListener("click", () => {
+    scene = btn.dataset.scene;
+    document.querySelectorAll(".scene").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    $("result").classList.remove("show"); lastText = "";
+  });
+});
+function verdictFor(score){
+  if(score >= 70) return "検品員「……通します。次は本当に、早めにどうぞ」";
+  if(score >= 50) return "検品員「際どいです。謝罪の一文を添えてください」";
+  if(score >= 30) return "検品員「要再提出。正直に謝る方が、まだ早いです」";
+  return "検品員「要再提出です。そのまま言うと、話が長くなります」";
+}
+$("inspect").addEventListener("click", () => {
+  const own = $("own").value.trim();
+  let pick, score;
+  if(own){
+    let h = 0; for(const ch of own) h = (h * 31 + ch.codePointAt(0)) % 9973;
+    score = 12 + (h % 78);
+    if(/すみません|申し訳|ごめん/.test(own)) score = Math.min(96, score + 18);
+    if(own.length > 40) score = Math.max(5, score - 12);
+    pick = [own, score];
+  } else {
+    const list = DATA[scene];
+    do { pick = list[Math.floor(Math.random() * list.length)]; } while(list.length > 1 && pick[0] === lastPick);
+    score = pick[1];
+  }
+  lastPick = pick[0];
+  let nh = 0; for(const ch of pick[0]) nh = (nh * 37 + ch.codePointAt(0)) % 9000;
+  const number = "No." + String(1000 + nh);
+  $("excuse").textContent = "「" + pick[0] + "」";
+  $("score").textContent = score;
+  $("number").textContent = number;
+  $("verdict").textContent = verdictFor(score);
+  const stamp = $("stamp");
+  stamp.textContent = score >= 70 ? "合格" : (score >= 50 ? "際どい" : "要再提出");
+  stamp.classList.toggle("ok", score >= 70);
+  $("result").classList.add("show");
+  requestAnimationFrame(() => { $("meter").style.width = score + "%"; });
+  lastText = "言い訳検品所で検品しました。\n場面：" + NAMES[scene] + "\n「" + pick[0] + "」\n信用度 " + score + "%（" + stamp.textContent + "・" + number + "）\nhttps://hyogeisha.github.io/hyogeisha-site/apps/iwake-kenpin/play/\n#言い訳検品所";
+});
+$("copy").addEventListener("click", async () => {
+  if(!lastText) return;
+  try { await navigator.clipboard.writeText(lastText); $("copy").textContent = "コピーしました"; }
+  catch(e) {
+    const ta = document.createElement("textarea"); ta.value = lastText; document.body.appendChild(ta);
+    ta.select(); const ok = document.execCommand && document.execCommand("copy"); ta.remove();
+    $("copy").textContent = ok ? "コピーしました" : "コピーできませんでした";
+  }
+  setTimeout(() => { $("copy").textContent = "結果をコピー"; }, 1800);
+});
+$("share").addEventListener("click", () => {
+  if(!lastText) return;
+  const url = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(lastText);
+  window.open(url, "_blank", "noopener");
+});
+</script>
+</body>
+</html>
