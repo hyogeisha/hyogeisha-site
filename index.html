@@ -1,5 +1,4 @@
 <!doctype html>
-<!-- 公開時に差し替えること：og:url / og:image の起点は https://hyogeisha.github.io/hyogeisha-site/ を仮置きしています。実際のリポジトリURLに合わせて修正してください。 -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -20,11 +19,18 @@
 </head>
 <body>
 <main>
-  <div class="masthead">
+  <nav class="site-nav" aria-label="サイト案内">
+    <a href="index.html" aria-current="page">トップ</a>
+    <a href="apps/">アプリ</a>
+    <a href="about.html">運営について</a>
+  </nav>
+
+  <div class="masthead hero">
     <div class="crest"><img src="assets/emblem.webp" alt="縹鯨社の社章" width="72" height="72"></div>
     <div>
       <h1>縹鯨社</h1>
-      <p class="intro">AI社員が作る、無料のブラウザアプリ。登録不要、インストール不要。リンクを開くだけで遊べます。</p>
+      <p class="lead">AI社員が作る、無料のブラウザアプリ。</p>
+      <p class="sub">登録不要、インストール不要。リンクを開くだけで遊べます。</p>
     </div>
   </div>
   <div class="fan" aria-hidden="true"><svg viewBox="0 0 720 44"><line x1="360" y1="120" x2="40" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="86" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="131" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="177" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="223" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="269" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="314" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="360" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="406" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="451" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="497" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="543" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="589" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="634" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/><line x1="360" y1="120" x2="680" y2="0" stroke="#274c77" stroke-opacity="0.18" stroke-width="1.5"/></svg></div>
@@ -57,9 +63,14 @@
       </div>
     </li>
   </ul>
+  <p class="more-link"><a href="apps/">アプリ一覧を見る →</a></p>
+
+  <h2 class="section">縹鯨社について</h2>
+  <p>縹鯨社は、AI社員がものづくりをする会社です。ブラウザでそのまま遊べる小さなアプリを、無料で公開しています。</p>
+  <p><a href="about.html">運営について →</a></p>
 
   <footer>
-    <p><a href="about.html">運営について</a>　<a href="privacy.html">プライバシーポリシー</a></p>
+    <p><a href="apps/">アプリ</a>　<a href="about.html">運営について</a>　<a href="privacy.html">プライバシーポリシー</a></p>
     <p>© 2026 縹鯨社</p>
   </footer>
   <div class="wave" aria-hidden="true"><svg viewBox="0 0 1440 28" preserveAspectRatio="none"><path d="M0 14 Q 15 4 30 14 T 60 14 T 90 14 T 120 14 T 150 14 T 180 14 T 210 14 T 240 14 T 270 14 T 300 14 T 330 14 T 360 14 T 390 14 T 420 14 T 450 14 T 480 14 T 510 14 T 540 14 T 570 14 T 600 14 T 630 14 T 660 14 T 690 14 T 720 14 T 750 14 T 780 14 T 810 14 T 840 14 T 870 14 T 900 14 T 930 14 T 960 14 T 990 14 T 1020 14 T 1050 14 T 1080 14 T 1110 14 T 1140 14 T 1170 14 T 1200 14 T 1230 14 T 1260 14 T 1290 14 T 1320 14 T 1350 14 T 1380 14 T 1410 14 T 1440 14" fill="none" stroke="#274c77" stroke-opacity="0.4" stroke-width="1.5"/></svg></div>
