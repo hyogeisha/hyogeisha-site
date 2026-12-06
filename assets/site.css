@@ -40,12 +40,22 @@ a:hover{color:var(--navy)}
 .hero h1{
   margin:2px 0 0;
   font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
-  font-size:48px;font-weight:600;letter-spacing:.08em;line-height:1.2;color:var(--navy);
+  font-size:56px;font-weight:600;letter-spacing:.06em;line-height:1.4;color:var(--navy);
 }
-.hero .lead{margin:14px 0 0;font-size:18px;line-height:1.9}
+.hero .lead{margin:20px 0 0;font-size:18px;line-height:1.9}
 .hero .sub{margin:8px 0 0;color:var(--muted)}
 .more-link{margin:20px 0 0;font-size:15px}
 .more-link a{font-weight:700;text-underline-offset:3px}
+
+/* ---- premium sections (top page) ---- */
+.top-section{margin-top:88px}
+.kicker{margin:0 0 14px;font-size:13px;letter-spacing:.22em;color:var(--muted)}
+.big-head{
+  margin:0;
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  font-size:32px;font-weight:600;line-height:1.6;color:var(--navy);
+}
+.top-section p.body{margin:20px 0 0;max-width:560px}
 
 /* ---- masthead ---- */
 .masthead{display:flex;gap:18px;align-items:flex-start}
