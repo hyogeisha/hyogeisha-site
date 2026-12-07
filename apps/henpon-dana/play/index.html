@@ -1,0 +1,311 @@
+<!--
+案2「閉店後の返本棚」本制作（#34-ideas-check v2）
+色：夜の書店。深い紺（#1a2430）、紙の生成り（#f3ead8）、木の棚板（#6b4f35）、進捗と現在の夜の金（#e0b64f）、背表紙の赤・青・緑・黄・紫・茶。大胆さは「閉店完了」スタンプの朱（#c0392b）一箇所に集中。
+書体：見出し・題名は明朝系（"Hiragino Mincho ProN","Yu Mincho",serif）、本文・操作はゴシック系（"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif）。
+配置：上部に店名と夜の選択、中央に返本台、下部にジャンル棚。スマホ幅でも縦に収まる1カラム（最大560px）。
+原則（#41／#34-screen-honest v1）：
+- 画面の言葉は短く能動的に。実際にできることだけ書く。広告枠は結果画面下部のみで、未設置であることを明記する。
+- 失敗なし。間違えたら本は返本台に残る。手がかりは背表紙の裏書きで、ジャンル名そのものは出さない（第1夜のみ練習として表示）。
+- 音はWebAudioで生成し、ミュートできる。進み具合はこの端末のlocalStorageにだけ保存する。
+-->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>閉店後の返本棚</title>
+<meta name="description" content="閉店後の書店で、返本台の本を裏書きに合うジャンル棚へ収める整理パズル。全6夜。間違えても本は台に残ります。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="閉店後の返本棚">
+<meta property="og:description" content="返本台の本を、裏書きに合う棚へ。全6夜の整理パズル。">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://hyogeisha.github.io/hyogeisha-site/apps/henpon-dana/play/">
+<meta property="og:image" content="https://hyogeisha.github.io/hyogeisha-site/apps/henpon-dana/play/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#1a2430; color:#f3ead8; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:20px 16px 36px; }
+  h1 { font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:26px; margin:0 0 4px; letter-spacing:.06em; }
+  .sub { color:#b9c2cc; font-size:13px; margin:0 0 14px; line-height:1.6; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .nights button, .tool { background:#26313d; border:1px solid #4a5a69; color:#f3ead8; border-radius:8px; padding:7px 12px; cursor:pointer; font-size:13px; }
+  .nights button[aria-current="true"] { background:#e0b64f; color:#1a2430; border-color:#e0b64f; font-weight:700; }
+  .nights button:disabled { opacity:.38; cursor:default; }
+  .bar { height:8px; background:#33414f; border-radius:4px; overflow:hidden; margin:16px 0 6px; }
+  .bar > div { height:100%; width:0; background:#e0b64f; transition:width .3s; }
+  .count { font-size:13px; color:#b9c2cc; }
+  h2 { font-size:14px; margin:20px 0 8px; color:#e0b64f; letter-spacing:.12em; }
+  .tray { display:flex; flex-wrap:wrap; gap:8px; min-height:70px; background:#2a2118; border:1px solid #6b4f35; border-bottom:7px solid #6b4f35; border-radius:10px; padding:10px; align-content:flex-start; }
+  .book { border:0; border-radius:4px 8px 8px 4px; padding:10px 9px; width:calc(50% - 4px); cursor:pointer; color:#fff; font-size:13px; line-height:1.4; text-align:left; box-shadow:inset 4px 0 0 rgba(0,0,0,.28); font-family:inherit; }
+  .book b { font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:14px; display:block; }
+  .book small { display:block; opacity:.88; font-size:11px; margin-top:2px; }
+  .book[aria-pressed="true"] { outline:3px solid #f3ead8; transform:translateY(-3px); }
+  .red{background:#a63d40}.blue{background:#38618c}.green{background:#4c7a57}.yellow{background:#8a6414}.purple{background:#6a4a7a}.brown{background:#7a5636}
+  .shelves { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; }
+  .shelf { background:#26313d; border:1px solid #4a5a69; border-bottom:7px solid #6b4f35; border-radius:8px; padding:10px 8px; min-height:122px; cursor:pointer; color:#f3ead8; text-align:left; font-size:13px; font-family:inherit; }
+  .shelf b { display:block; margin-bottom:7px; font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:15px; }
+  .shelf .spines { display:flex; gap:3px; flex-wrap:wrap; align-items:flex-end; min-height:44px; }
+  .spine { width:17px; border-radius:2px 2px 0 0; box-shadow:inset 2px 0 0 rgba(0,0,0,.25); }
+  .msg { position:sticky; bottom:0; background:#1a2430; min-height:24px; margin:14px 0 0; padding:8px 2px; font-size:14px; line-height:1.6; z-index:2; }
+  .stamp { display:none; margin:20px auto 4px; width:168px; text-align:center; color:#c0392b; border:3px solid #c0392b; border-radius:8px; padding:10px 0; font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:22px; letter-spacing:.14em; transform:rotate(-6deg); }
+  .result { display:none; margin-top:14px; background:#222d39; border:1px solid #4a5a69; border-radius:10px; padding:14px; }
+  .result p { margin:0 0 10px; font-size:14px; line-height:1.7; }
+  .ad { margin-top:16px; border:1px dashed #4a5a69; border-radius:8px; padding:14px; text-align:center; color:#93a1ae; font-size:12px; }
+  .note { margin-top:22px; font-size:12px; color:#93a1ae; line-height:1.7; border-top:1px solid #33414f; padding-top:12px; }
+  .tools { margin-top:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>閉店後の返本棚</h1>
+  <p class="sub">返本台の本を1冊選び、裏書きに合う棚を押してください。間違えても本は台に残ります。</p>
+
+  <div class="row nights" id="nights" aria-label="夜の選択"></div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="count" id="count"></div>
+
+  <h2>返本台</h2>
+  <div class="tray" id="tray"></div>
+
+  <h2>棚</h2>
+  <div class="shelves" id="shelves"></div>
+
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="stamp" id="stamp">閉店完了</div>
+
+  <section class="result" id="result">
+    <p id="resultText"></p>
+    <div class="row">
+      <button class="tool" id="copy" type="button">共有文をコピー</button>
+      <button class="tool" id="xpost" type="button">X投稿画面を開く</button>
+      <button class="tool" id="next" type="button">次の夜へ</button>
+    </div>
+    <div class="ad">広告枠（未設置）</div>
+  </section>
+
+  <div class="row tools">
+    <button class="tool" id="hint" type="button">ヒント</button>
+    <button class="tool" id="reset" type="button">この夜を最初から</button>
+    <button class="tool" id="mute" type="button" aria-pressed="false">音を消す</button>
+  </div>
+
+  <p class="note">
+    クリアした夜と音設定だけ、この端末の中に保存します。途中の夜は保存されません。広告は未設置です。
+  </p>
+</main>
+<script>
+"use strict";
+var COLORS = {red:"#a63d40",blue:"#38618c",green:"#4c7a57",yellow:"#8a6414",purple:"#6a4a7a",brown:"#7a5636"};
+/* 各夜: genres=棚, books=[題名, ジャンル, 色, 裏書き, 高さ]。第1夜だけジャンル名を表示する。 */
+var NIGHTS = [
+ { genres:["小説","暮らし","図鑑"], showGenre:true, books:[
+   ["星屑の時刻表","小説","blue","終電を逃した二人の話",40],
+   ["台所の実験帖","暮らし","yellow","味噌汁の塩分を測る",34],
+   ["深海魚図鑑","図鑑","green","写真と分布図つき",44],
+   ["雨宿りの手紙","小説","red","十年越しの返事",36],
+   ["小さな庭の作り方","暮らし","green","ベランダで育てる",38],
+   ["鉱物の色","図鑑","blue","標本の写真が主役",42]]},
+ { genres:["小説","暮らし","図鑑"], books:[
+   ["灯台守の娘","小説","purple","嵐の夜、父は帰らない",42],
+   ["保存食の瓶詰め","暮らし","brown","梅干しからピクルスまで",36],
+   ["野鳥の声","図鑑","green","鳴き声の波形つき",40],
+   ["古書店の猫","小説","yellow","店主と猫の一週間",34],
+   ["洗濯物の干し方","暮らし","blue","風の向きで変わる",32],
+   ["星座早見盤","図鑑","purple","季節ごとの星空",44],
+   ["港町のパン屋","小説","brown","焼きたての匂いと噂話",38],
+   ["包丁の研ぎ方","暮らし","red","砥石の選び方から",36]]},
+ { genres:["小説","暮らし","図鑑","歴史"], books:[
+   ["城下町の水路","歴史","blue","江戸の工事記録を読む",44],
+   ["月夜の郵便配達","小説","purple","届かない手紙を運ぶ",38],
+   ["味噌蔵の一年","暮らし","brown","仕込みから蔵出しまで",40],
+   ["貝殻の名前","図鑑","yellow","浜で拾える形から引く",34],
+   ["戦国の城攻め","歴史","red","籠城の兵糧を数える",42],
+   ["夏祭りの帰り道","小説","green","提灯の下で言えなかったこと",36],
+   ["障子の張り替え","暮らし","yellow","糊の濃さが肝心",32],
+   ["雲の形と天気","図鑑","blue","空を見て雨を読む",40],
+   ["明治の鉄道唱歌","歴史","green","歌詞で辿る駅の移り変わり",38],
+   ["深夜のラジオ局","小説","red","リスナーの葉書が事件を呼ぶ",42]]},
+ { genres:["小説","暮らし","図鑑","歴史"], books:[
+   ["砂漠の友への手紙","小説","yellow","主人公が砂漠で出会った友へ書く",36],
+   ["星空観察の手引き","図鑑","purple","望遠鏡の倍率の選び方",42],
+   ["江戸の星占い","歴史","brown","暦と天文の記録",40],
+   ["夜食の星空カレー","暮らし","red","スパイスの配合表つき",34],
+   ["海辺の星砂","図鑑","blue","顕微鏡写真で見る粒",38],
+   ["星降る町の約束","小説","green","七夕の夜に交わした約束",40],
+   ["星型のクッキー型","暮らし","purple","型抜きのコツと焼き色",32],
+   ["昭和の家庭と野球","歴史","red","古い新聞と資料で辿る時代",44],
+   ["彗星の尾","図鑑","green","周期と観測記録",42],
+   ["彗星に乗った郵便屋","小説","blue","百年かけて配達する",38]]},
+ { genres:["小説","暮らし","図鑑","歴史","音楽"], books:[
+   ["ピアノの調律師","音楽","purple","弦の張りと耳の仕事",40],
+   ["昭和歌謡の作詞家","音楽","red","歌詞と旋律の言葉選び",38],
+   ["蓄音機の修理帖","暮らし","brown","家で直す針とゼンマイの手入れ",36],
+   ["楽器の木材図鑑","図鑑","green","音色を決める木の目",44],
+   ["宮廷楽団の記録","歴史","yellow","古文書に残る式典の目録",42],
+   ["合唱部の夏","小説","blue","主人公はコンクール前日の部長",36],
+   ["レコード棚の作り方","暮らし","purple","重さに耐える板の厚み",34],
+   ["鳥のさえずり楽譜","音楽","green","鳴き声を五線譜に写す",38],
+   ["江戸の三味線","歴史","brown","芝居小屋の古い番付から辿る",40],
+   ["音の物理学","図鑑","blue","波形と共鳴の図解",44],
+   ["無人駅のピアノ","小説","yellow","誰が弾いたか分からない",38],
+   ["子守唄の採集","音楽","purple","地方ごとの旋律を比べる",36]]},
+ { genres:["小説","暮らし","図鑑","歴史","音楽"], books:[
+   ["閉店後の返本棚","小説","red","書店員が棚を整える夜",40],
+   ["本の修理と装丁","暮らし","brown","背表紙の貼り直し方",38],
+   ["紙の種類図鑑","図鑑","yellow","手触りと繊維の写真",42],
+   ["活版印刷の歴史","歴史","green","鉛の活字を拾う職人",44],
+   ["読書のBGM集","音楽","purple","静かな曲と演奏の選び方",34],
+   ["図書館の閉架","小説","blue","鍵のかかった書庫の秘密",40],
+   ["本棚の地震対策","暮らし","red","転倒防止の金具選び",36],
+   ["蔵書印の世界","図鑑","purple","印の写真と形の分類",38],
+   ["貸本屋の台帳","歴史","brown","明治の読書記録",42],
+   ["紙の音の採集","音楽","green","めくる音を録音して聴く",32],
+   ["最終電車の文庫本","小説","yellow","乗り過ごした先の出会い",36],
+   ["書店の看板文字","歴史","blue","手書き看板の変遷",40]]}
+];
+
+var SAVE_KEY = "henpon-dana-save-v1";
+var save = { cleared: 0, muted: false };
+try { var raw = localStorage.getItem(SAVE_KEY); if (raw) { var p = JSON.parse(raw);
+  save.cleared = Math.max(0, Math.min(NIGHTS.length, Math.floor(Number(p.cleared)) || 0));
+  save.muted = !!p.muted; } } catch (e) {}
+function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+
+var night = Math.min(save.cleared, NIGHTS.length - 1);
+var books = [], selected = null, done = 0, mistakes = 0, hints = 0, focusIdx = null;
+var audioCtx = null;
+function tone(freq, dur, type, gain){
+  if (save.muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain || 0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function soundShelve(){ tone(220, 0.12, "triangle", 0.1); tone(440, 0.18, "sine", 0.05); }
+function soundWrong(){ tone(160, 0.15, "sine", 0.05); }
+function soundClear(){ [392, 494, 587, 784].forEach(function(f, i){ setTimeout(function(){ tone(f, 0.35, "triangle", 0.07); }, i * 110); }); }
+
+var tray = document.getElementById("tray"), shelvesEl = document.getElementById("shelves");
+var msg = document.getElementById("msg"), count = document.getElementById("count"), fill = document.getElementById("fill");
+
+var APP_URL = "https://hyogeisha.github.io/hyogeisha-site/apps/henpon-dana/play/";
+function shareText(){
+  var head = night + 1 === NIGHTS.length ? "全6夜、閉店後の本屋を整えきりました。" : "閉店後の本屋を、ひとりで整えました。";
+  return head + "第" + (night + 1) + "夜、" + books.length + "冊、間違い" + mistakes + "回、ヒント" + hints + "回。閉店完了。 #閉店後の返本棚\n" + APP_URL;
+}
+function startNight(n){
+  night = n; selected = null; done = 0; mistakes = 0; hints = 0;
+  books = NIGHTS[n].books.map(function(b){
+    return { title:b[0], genre:b[1], color:b[2], clue:b[3], height:b[4], shelved:false };
+  });
+  for (var i = books.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = books[i]; books[i] = books[j]; books[j] = t; }
+  msg.textContent = "第" + (n + 1) + "夜です。返本は" + books.length + "冊あります。";
+  render();
+}
+function render(){
+  var nightsEl = document.getElementById("nights");
+  nightsEl.innerHTML = "";
+  NIGHTS.forEach(function(_, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = "第" + (i + 1) + "夜" + (i < save.cleared ? " ✓" : "");
+    b.setAttribute("aria-current", i === night ? "true" : "false");
+    b.disabled = i > save.cleared;
+    b.onclick = function(){ startNight(i); };
+    nightsEl.appendChild(b);
+  });
+  tray.innerHTML = ""; shelvesEl.innerHTML = "";
+  books.forEach(function(b, i){
+    if (b.shelved) return;
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "book " + b.color;
+    btn.setAttribute("aria-pressed", selected === i ? "true" : "false"); btn.dataset.idx = i;
+    btn.innerHTML = "<b></b><small></small>";
+    btn.querySelector("b").textContent = b.title;
+    btn.querySelector("small").textContent = NIGHTS[night].showGenre ? b.genre + "／" + b.clue : b.clue;
+    btn.onclick = function(){
+      selected = (selected === i ? null : i); focusIdx = i;
+      msg.textContent = selected === null ? "" : "「" + b.title + "」を選びました。棚を押してください。";
+      render();
+    };
+    tray.appendChild(btn);
+  });
+  if (!tray.children.length) tray.textContent = "返本台は空です。";
+  NIGHTS[night].genres.forEach(function(g){
+    var s = document.createElement("button");
+    s.type = "button"; s.className = "shelf";
+    var spines = books.filter(function(b){ return b.shelved && b.genre === g; })
+      .map(function(b){ return '<span class="spine" style="height:' + b.height + 'px;background:' + COLORS[b.color] + '"></span>'; }).join("");
+    s.innerHTML = "<b></b><span class='spines'>" + spines + "</span>";
+    s.querySelector("b").textContent = g;
+    s.onclick = function(){
+      if (selected === null) { msg.textContent = "先に返本台の本を選んでください。"; return; }
+      var b = books[selected];
+      if (b.genre === g) {
+        b.shelved = true; done++; selected = null; soundShelve();
+        msg.textContent = "「" + b.title + "」が収まりました。";
+        if (done === books.length) {
+          soundClear();
+          if (save.cleared < night + 1) { save.cleared = night + 1; persist(); }
+          msg.textContent = "全部収まりました。お疲れさまでした。";
+        }
+      } else {
+        mistakes++; soundWrong();
+        msg.textContent = "「" + b.title + "」は" + g + "の棚ではありません。裏書きを読み直してください。";
+      }
+      render();
+    };
+    shelvesEl.appendChild(s);
+  });
+  count.textContent = "第" + (night + 1) + "夜　" + done + " / " + books.length + " 冊　間違い " + mistakes + " 回　ヒント " + hints + " 回";
+  fill.style.width = (done / books.length * 100) + "%";
+  var finished = done === books.length;
+  document.getElementById("stamp").style.display = finished ? "block" : "none";
+  var result = document.getElementById("result");
+  result.style.display = finished ? "block" : "none";
+  if (finished) {
+    document.getElementById("resultText").textContent = shareText();
+    document.getElementById("next").style.display = night + 1 < NIGHTS.length ? "inline-block" : "none";
+  }
+  if (focusIdx !== null) {
+    var fb = tray.querySelector('[data-idx="' + focusIdx + '"]') || tray.querySelector(".book");
+    if (fb && document.activeElement && document.activeElement.tagName === "BODY") fb.focus();
+    focusIdx = null;
+  }
+  var muteBtn = document.getElementById("mute");
+  muteBtn.textContent = save.muted ? "音を出す" : "音を消す";
+  muteBtn.setAttribute("aria-pressed", save.muted ? "true" : "false");
+  muteBtn.setAttribute("aria-label", save.muted ? "音は消えています。押すと音が出ます" : "音は出ています。押すと消えます");
+}
+document.getElementById("hint").onclick = function(){
+  var rest = books.filter(function(b){ return !b.shelved; });
+  if (!rest.length) { msg.textContent = "もう残っていません。"; return; }
+  var b = (selected !== null && !books[selected].shelved) ? books[selected] : rest[0];
+  hints++;
+  msg.textContent = "ヒント：「" + b.title + "」は" + b.genre + "の棚です。";
+  render();
+};
+document.getElementById("reset").onclick = function(){ startNight(night); };
+document.getElementById("mute").onclick = function(){ save.muted = !save.muted; persist(); render(); };
+document.getElementById("next").onclick = function(){ if (night + 1 < NIGHTS.length) startNight(night + 1); };
+document.getElementById("copy").onclick = function(){
+  var text = shareText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      function(){ msg.textContent = "共有文をコピーしました。"; },
+      function(){ msg.textContent = "コピーできませんでした。結果の文をそのままお使いください。"; });
+  } else { msg.textContent = "コピーできませんでした。結果の文をそのままお使いください。"; }
+};
+document.getElementById("xpost").onclick = function(){
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText()) + "&url=" + encodeURIComponent(APP_URL), "_blank", "noopener");
+};
+startNight(night);
+</script>
+</body>
+</html>
