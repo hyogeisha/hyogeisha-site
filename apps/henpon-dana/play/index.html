@@ -1,12 +1,11 @@
 <!--
-案2「閉店後の返本棚」本制作（#34-ideas-check v2）
-色：夜の書店。深い紺（#1a2430）、紙の生成り（#f3ead8）、木の棚板（#6b4f35）、進捗と現在の夜の金（#e0b64f）、背表紙の赤・青・緑・黄・紫・茶。大胆さは「閉店完了」スタンプの朱（#c0392b）一箇所に集中。
-書体：見出し・題名は明朝系（"Hiragino Mincho ProN","Yu Mincho",serif）、本文・操作はゴシック系（"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif）。
-配置：上部に店名と夜の選択、中央に返本台、下部にジャンル棚。スマホ幅でも縦に収まる1カラム（最大560px）。
-原則（#41／#34-screen-honest v1）：
-- 画面の言葉は短く能動的に。実際にできることだけ書く。広告枠は結果画面下部のみで、未設置であることを明記する。
-- 失敗なし。間違えたら本は返本台に残る。手がかりは背表紙の裏書きで、ジャンル名そのものは出さない（第1夜のみ練習として表示）。
-- 音はWebAudioで生成し、ミュートできる。進み具合はこの端末のlocalStorageにだけ保存する。
+案2「閉店後の返本棚」作り直し（#34-henpon-chairman v1／#34-visual-bar v1）
+意図：コード描きの色面ではなく、店内・木の棚・布張りの背表紙の画像素材で「物」として読める画面にする。核は本がぴたりと棚に収まり、棚がそろう気持ちよさ。
+色：夜の書店の生成りと木、ランプの金。大胆さは「閉店完了」スタンプの朱一箇所。
+書体：見出し・題名は明朝系、本文・操作はゴシック系。
+配置：上部に店内の絵と題名、中央に返本台、下部に木の棚。最大640pxの1カラム。
+原則：表示は実物どおり。広告は結果画面下部のみで未設置と明記。失敗なし。保存はこの端末のみ。
+素材：assets/store.jpg、assets/shelf.jpg、assets/spines.jpg（自作の生成画像）
 -->
 <!DOCTYPE html>
 <html lang="ja">
@@ -14,85 +13,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>閉店後の返本棚</title>
-<meta name="description" content="閉店後の書店で、返本台の本を裏書きに合うジャンル棚へ収める整理パズル。全6夜。間違えても本は台に残ります。">
-<meta property="og:type" content="website">
 <meta property="og:title" content="閉店後の返本棚">
-<meta property="og:description" content="返本台の本を、裏書きに合う棚へ。全6夜の整理パズル。">
-<meta property="og:locale" content="ja_JP">
+<meta property="og:description" content="閉店後の本屋を、ひとりで整える小さなゲーム。返本台の本を、正しい棚へ。">
+<meta property="og:type" content="website">
 <meta property="og:url" content="https://hyogeisha.github.io/hyogeisha-site/apps/henpon-dana/play/">
 <meta property="og:image" content="https://hyogeisha.github.io/hyogeisha-site/apps/henpon-dana/play/ogp.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; background:#1a2430; color:#f3ead8; font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif; }
-  main { max-width:560px; margin:0 auto; padding:20px 16px 36px; }
-  h1 { font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:26px; margin:0 0 4px; letter-spacing:.06em; }
-  .sub { color:#b9c2cc; font-size:13px; margin:0 0 14px; line-height:1.6; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .nights button, .tool { background:#26313d; border:1px solid #4a5a69; color:#f3ead8; border-radius:8px; padding:7px 12px; cursor:pointer; font-size:13px; }
-  .nights button[aria-current="true"] { background:#e0b64f; color:#1a2430; border-color:#e0b64f; font-weight:700; }
-  .nights button:disabled { opacity:.38; cursor:default; }
-  .bar { height:8px; background:#33414f; border-radius:4px; overflow:hidden; margin:16px 0 6px; }
-  .bar > div { height:100%; width:0; background:#e0b64f; transition:width .3s; }
-  .count { font-size:13px; color:#b9c2cc; }
-  h2 { font-size:14px; margin:20px 0 8px; color:#e0b64f; letter-spacing:.12em; }
-  .tray { display:flex; flex-wrap:wrap; gap:8px; min-height:70px; background:#2a2118; border:1px solid #6b4f35; border-bottom:7px solid #6b4f35; border-radius:10px; padding:10px; align-content:flex-start; }
-  .book { border:0; border-radius:4px 8px 8px 4px; padding:10px 9px; width:calc(50% - 4px); cursor:pointer; color:#fff; font-size:13px; line-height:1.4; text-align:left; box-shadow:inset 4px 0 0 rgba(0,0,0,.28); font-family:inherit; }
-  .book b { font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:14px; display:block; }
-  .book small { display:block; opacity:.88; font-size:11px; margin-top:2px; }
-  .book[aria-pressed="true"] { outline:3px solid #f3ead8; transform:translateY(-3px); }
-  .red{background:#a63d40}.blue{background:#38618c}.green{background:#4c7a57}.yellow{background:#8a6414}.purple{background:#6a4a7a}.brown{background:#7a5636}
-  .shelves { display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:8px; }
-  .shelf { background:#26313d; border:1px solid #4a5a69; border-bottom:7px solid #6b4f35; border-radius:8px; padding:10px 8px; min-height:122px; cursor:pointer; color:#f3ead8; text-align:left; font-size:13px; font-family:inherit; }
-  .shelf b { display:block; margin-bottom:7px; font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:15px; }
-  .shelf .spines { display:flex; gap:3px; flex-wrap:wrap; align-items:flex-end; min-height:44px; }
-  .spine { width:17px; border-radius:2px 2px 0 0; box-shadow:inset 2px 0 0 rgba(0,0,0,.25); }
-  .msg { position:sticky; bottom:0; background:#1a2430; min-height:24px; margin:14px 0 0; padding:8px 2px; font-size:14px; line-height:1.6; z-index:2; }
-  .stamp { display:none; margin:20px auto 4px; width:168px; text-align:center; color:#c0392b; border:3px solid #c0392b; border-radius:8px; padding:10px 0; font-family:"Hiragino Mincho ProN","Yu Mincho",serif; font-size:22px; letter-spacing:.14em; transform:rotate(-6deg); }
-  .result { display:none; margin-top:14px; background:#222d39; border:1px solid #4a5a69; border-radius:10px; padding:14px; }
-  .result p { margin:0 0 10px; font-size:14px; line-height:1.7; }
-  .ad { margin-top:16px; border:1px dashed #4a5a69; border-radius:8px; padding:14px; text-align:center; color:#93a1ae; font-size:12px; }
-  .note { margin-top:22px; font-size:12px; color:#93a1ae; line-height:1.7; border-top:1px solid #33414f; padding-top:12px; }
-  .tools { margin-top:14px; }
+*{box-sizing:border-box}body{margin:0;background:#17110c;color:#f3ead8;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+main{max-width:640px;margin:0 auto;padding:0 14px 36px}
+.hero{position:relative;margin:0 -14px 14px}.hero img{width:100%;height:300px;object-fit:cover;display:block}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 20px 14px;background:linear-gradient(transparent,rgba(10,6,3,.88))}
+h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:32px;margin:0;letter-spacing:.08em;text-shadow:0 2px 8px #000}
+.sub{color:#eadfc8;font-size:13px;margin:6px 0 0;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nights button,.tool{background:#2e2117;border:1px solid #8a6a45;color:#f3ead8;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13px}
+.nights button[aria-current="true"]{background:#e0b64f;color:#241708;border-color:#e0b64f;font-weight:700}
+.nights button:disabled{opacity:.38;cursor:default}
+.bar{height:8px;background:#3a2a1c;border-radius:4px;overflow:hidden;margin:14px 0 6px}.bar>div{height:100%;width:0;background:#e0b64f;transition:width .35s}
+.count{font-size:13px;color:#cbb894}
+h2{font-size:14px;margin:20px 0 8px;color:#e0b64f;letter-spacing:.14em}
+.tray{display:flex;flex-wrap:wrap;gap:10px;min-height:96px;background:url(assets/store.jpg) center 82%/cover;border:3px solid #5d4127;border-radius:12px;padding:14px;align-content:flex-start;box-shadow:inset 0 -18px 24px rgba(0,0,0,.55)}
+.book{border:0;border-radius:3px 7px 7px 3px;padding:12px 11px 12px 16px;width:calc(50% - 5px);cursor:pointer;color:#fff8ea;font-size:13px;line-height:1.45;text-align:left;font-family:inherit;background-image:url(assets/spines.jpg);background-size:640px auto;box-shadow:0 5px 10px rgba(0,0,0,.55),inset 5px 0 0 rgba(0,0,0,.35);text-shadow:0 1px 3px rgba(0,0,0,.85);transition:transform .15s}
+.book:hover{transform:translateY(-3px)}
+.book[aria-pressed="true"]{outline:3px solid #e0b64f;transform:translateY(-5px)}
+.book b{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:15px;display:block;background:rgba(20,12,5,.55);border-radius:4px;padding:2px 6px}
+.book small{display:block;margin-top:5px;background:rgba(20,12,5,.55);border-radius:4px;padding:2px 6px}
+.book.red{background-position:2% 50%}.book.blue{background-position:24% 50%}.book.green{background-position:42% 50%}
+.book.yellow{background-position:58% 50%}.book.purple{background-position:74% 50%}.book.brown{background-position:92% 50%}
+.shelves{display:grid;gap:12px}
+.shelf{border:3px solid #5d4127;border-radius:12px;padding:10px 14px 8px;cursor:pointer;color:#f3ead8;text-align:left;font-family:inherit;background:url(assets/shelf.jpg) center/cover;box-shadow:inset 0 -16px 22px rgba(0,0,0,.6)}
+.shelf b{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:16px;background:rgba(20,12,5,.68);border-radius:999px;padding:3px 12px}
+.spines{display:flex;align-items:flex-end;gap:3px;min-height:112px;margin-top:8px;padding:0 8px;border-bottom:12px solid rgba(62,40,20,.95);width:max-content;max-width:100%}
+.spine{flex:none;display:inline-flex;align-items:flex-start;justify-content:center;width:54px;color:#fff8ea;font-size:10px;writing-mode:vertical-rl;padding-top:8px;text-shadow:0 1px 2px #000;overflow:hidden;border-radius:2px 3px 0 0;background-image:url(assets/spines.jpg);background-size:560px auto;box-shadow:2px 0 4px rgba(0,0,0,.5)}
+.spine.new{animation:fit .4s ease}
+.slot{flex:none;display:inline-block;width:54px;height:96px;border:2px dashed rgba(243,234,216,.45);border-bottom:0;border-radius:3px 3px 0 0}
+.bookend{flex:none;display:inline-block;width:10px;height:104px;background:linear-gradient(90deg,#3a2812,#7a5636);border-radius:2px}
+.shelf:nth-child(2){background-position:center 30%}.shelf:nth-child(3){background-position:center 65%}.shelf:nth-child(4){background-position:center 85%}.shelf:nth-child(5){background-position:center 45%}
+@keyframes fit{from{transform:translateY(-16px);opacity:.4}to{transform:none;opacity:1}}
+.spine.red{background-position:2% 50%}.spine.blue{background-position:24% 50%}.spine.green{background-position:42% 50%}
+.spine.yellow{background-position:58% 50%}.spine.purple{background-position:74% 50%}.spine.brown{background-position:92% 50%}
+.msg{min-height:24px;font-size:14px;margin:16px 0 0}
+.stamp{display:none;width:max-content;margin:14px auto;padding:8px 22px;border:4px solid #c0392b;color:#e4574d;border-radius:8px;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:26px;letter-spacing:.2em;transform:rotate(-6deg);background:rgba(255,248,234,.06)}
+.result{display:none;background:#241a10;border:1px solid #8a6a45;border-radius:12px;padding:14px;margin-top:14px}
+.ad{margin-top:14px;padding:18px;text-align:center;color:#9b8a6d;border:1px dashed #6b5638;border-radius:8px;font-size:12px}
+.tools{margin-top:18px}.note{color:#9b8a6d;font-size:12px;line-height:1.7;margin-top:16px}
+@media(max-width:480px){.hero img{height:230px}h1{font-size:27px}.book{width:100%}}
 </style>
 </head>
 <body>
 <main>
-  <h1>閉店後の返本棚</h1>
-  <p class="sub">返本台の本を1冊選び、裏書きに合う棚を押してください。間違えても本は台に残ります。</p>
+  <div class="hero"><img src="assets/store.jpg" alt="閉店後の書店。木の棚と返本台、窓の外は夜">
+    <div class="cap"><h1>閉店後の返本棚</h1>
+    <p class="sub">返本台の本を1冊選び、裏書きに合う棚を押してください。間違えても本は台に残ります。</p></div></div>
 
   <div class="row nights" id="nights" aria-label="夜の選択"></div>
   <div class="bar"><div id="fill"></div></div>
   <div class="count" id="count"></div>
-
-  <h2>返本台</h2>
-  <div class="tray" id="tray"></div>
-
-  <h2>棚</h2>
-  <div class="shelves" id="shelves"></div>
-
+  <h2>返本台</h2><div class="tray" id="tray"></div>
+  <h2>棚</h2><div class="shelves" id="shelves"></div>
   <p class="msg" id="msg" aria-live="polite"></p>
   <div class="stamp" id="stamp">閉店完了</div>
-
-  <section class="result" id="result">
-    <p id="resultText"></p>
-    <div class="row">
-      <button class="tool" id="copy" type="button">共有文をコピー</button>
-      <button class="tool" id="xpost" type="button">X投稿画面を開く</button>
-      <button class="tool" id="next" type="button">次の夜へ</button>
-    </div>
-    <div class="ad">広告枠（未設置）</div>
-  </section>
-
-  <div class="row tools">
-    <button class="tool" id="hint" type="button">ヒント</button>
-    <button class="tool" id="reset" type="button">この夜を最初から</button>
-    <button class="tool" id="mute" type="button" aria-pressed="false">音を消す</button>
-  </div>
-
-  <p class="note">
-    クリアした夜と音設定だけ、この端末の中に保存します。途中の夜は保存されません。広告は未設置です。
-  </p>
+  <section class="result" id="result"><p id="resultText"></p>
+    <div class="row"><button class="tool" id="copy" type="button">共有文をコピー</button>
+    <button class="tool" id="xpost" type="button">X投稿画面を開く</button>
+    <button class="tool" id="next" type="button">次の夜へ</button></div>
+    <div class="ad">広告枠（未設置）</div></section>
+  <div class="row tools"><button class="tool" id="hint" type="button">ヒント</button>
+  <button class="tool" id="reset" type="button">この夜を最初から</button>
+  <button class="tool" id="mute" type="button" aria-pressed="false">音を消す</button></div>
+  <p class="note">クリアした夜と音設定だけ、この端末の中に保存します。途中の夜は保存されません。広告は未設置です。</p>
 </main>
 <script>
 "use strict";
@@ -173,7 +163,7 @@ try { var raw = localStorage.getItem(SAVE_KEY); if (raw) { var p = JSON.parse(ra
 function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 var night = Math.min(save.cleared, NIGHTS.length - 1);
-var books = [], selected = null, done = 0, mistakes = 0, hints = 0, focusIdx = null;
+var books = [], selected = null, done = 0, mistakes = 0, hints = 0, focusIdx = null, lastShelved = null;
 var audioCtx = null;
 function tone(freq, dur, type, gain){
   if (save.muted) return;
@@ -195,10 +185,9 @@ function soundClear(){ [392, 494, 587, 784].forEach(function(f, i){ setTimeout(f
 var tray = document.getElementById("tray"), shelvesEl = document.getElementById("shelves");
 var msg = document.getElementById("msg"), count = document.getElementById("count"), fill = document.getElementById("fill");
 
-var APP_URL = "https://hyogeisha.github.io/hyogeisha-site/apps/henpon-dana/play/";
 function shareText(){
   var head = night + 1 === NIGHTS.length ? "全6夜、閉店後の本屋を整えきりました。" : "閉店後の本屋を、ひとりで整えました。";
-  return head + "第" + (night + 1) + "夜、" + books.length + "冊、間違い" + mistakes + "回、ヒント" + hints + "回。閉店完了。 #閉店後の返本棚\n" + APP_URL;
+  return head + "第" + (night + 1) + "夜、" + books.length + "冊、間違い" + mistakes + "回、ヒント" + hints + "回。閉店完了。 #閉店後の返本棚 https://hyogeisha.github.io/hyogeisha-site/apps/henpon-dana/play/";
 }
 function startNight(n){
   night = n; selected = null; done = 0; mistakes = 0; hints = 0;
@@ -240,15 +229,23 @@ function render(){
   NIGHTS[night].genres.forEach(function(g){
     var s = document.createElement("button");
     s.type = "button"; s.className = "shelf";
-    var spines = books.filter(function(b){ return b.shelved && b.genre === g; })
-      .map(function(b){ return '<span class="spine" style="height:' + b.height + 'px;background:' + COLORS[b.color] + '"></span>'; }).join("");
+    var inShelf = books.filter(function(b){ return b.shelved && b.genre === g; })
+      .sort(function(a,b){ return b.height - a.height; });
+    var totalForShelf = books.filter(function(b){ return b.genre === g; }).length;
+    var spines = inShelf.map(function(b){
+        return '<span class="spine '+b.color+(b.title===lastShelved?' new':'')+'" style="height:' + (b.height+58) + 'px" title="'+b.title+'">'+b.title+'</span>';
+      }).join("")
+      + Array(Math.max(0,totalForShelf-inShelf.length)+1).join('<span class="slot"></span>')
+      + '<span class="bookend"></span>';
     s.innerHTML = "<b></b><span class='spines'>" + spines + "</span>";
-    s.querySelector("b").textContent = g;
+    var totalG=books.filter(function(b){return b.genre===g;}).length;
+    var doneG=books.filter(function(b){return b.genre===g&&b.shelved;}).length;
+    s.querySelector("b").textContent = g + "　" + doneG + "/" + totalG + (doneG===totalG ? "　そろった" : "");
     s.onclick = function(){
       if (selected === null) { msg.textContent = "先に返本台の本を選んでください。"; return; }
       var b = books[selected];
       if (b.genre === g) {
-        b.shelved = true; done++; selected = null; soundShelve();
+        b.shelved = true; done++; selected = null; lastShelved = b.title; soundShelve();
         msg.textContent = "「" + b.title + "」が収まりました。";
         if (done === books.length) {
           soundClear();
@@ -303,7 +300,7 @@ document.getElementById("copy").onclick = function(){
   } else { msg.textContent = "コピーできませんでした。結果の文をそのままお使いください。"; }
 };
 document.getElementById("xpost").onclick = function(){
-  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText()) + "&url=" + encodeURIComponent(APP_URL), "_blank", "noopener");
+  window.open("https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareText()), "_blank", "noopener");
 };
 startNight(night);
 </script>
