@@ -177,3 +177,16 @@ footer p{margin:4px 0}
   *,*::before,*::after{animation:none !important;transition:none !important}
   .wave svg{animation:none}
 }
+
+/* ---- featured (games top) ---- */
+.featured{border:1px solid var(--navy);background:var(--paper);margin:0 0 32px}
+.featured-thumb{display:block;line-height:0;border-bottom:1px solid var(--navy)}
+.featured-thumb img{width:100%;height:auto;display:block}
+.featured-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.featured-body h3{margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-size:26px;font-weight:600;line-height:1.4;color:var(--navy)}
+.featured-body h3 a{color:var(--navy);text-decoration:none}
+.featured-body h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.featured-body .hook{margin:0;font-size:15px;line-height:1.8}
+.featured-body .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+.selling-points{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
