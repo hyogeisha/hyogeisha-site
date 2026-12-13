@@ -179,7 +179,7 @@ footer p{margin:4px 0}
 }
 
 /* ---- featured (games top) ---- */
-.featured{border:1px solid var(--navy);background:var(--paper);margin:0 0 32px}
+.featured{border:1px solid var(--navy);background:var(--paper);margin:0 auto 32px;max-width:520px}
 .featured-thumb{display:block;line-height:0;border-bottom:1px solid var(--navy)}
 .featured-thumb img{width:100%;height:auto;display:block}
 .featured-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px}
