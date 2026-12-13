@@ -190,3 +190,10 @@ footer p{margin:4px 0}
 .featured-body .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 
 .selling-points{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
+
+.material-group{margin:28px 0 8px;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-size:17px;font-weight:600;color:var(--navy)}
+.material-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--rule)}
+.material-list li{display:flex;justify-content:space-between;gap:16px;padding:9px 2px;border-bottom:1px solid var(--rule);font-size:15px}
+.material-list a{text-decoration:none}
+.material-list a:hover{text-decoration:underline;text-underline-offset:3px}
+.material-list .price{flex:none;color:var(--muted)}
