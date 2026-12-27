@@ -197,3 +197,203 @@ footer p{margin:4px 0}
 .material-list a{text-decoration:none}
 .material-list a:hover{text-decoration:underline;text-underline-offset:3px}
 .material-list .price{flex:none;color:var(--muted)}
+
+/* ============================================================
+   2026-12-28 upgrade
+   References chosen after reviewing 11 sites:
+   - Godly/Recent + Landdding: bold type, visual-first bento grid
+   - Shotreel: screenshots are the cards (no device mockups)
+   - Motionin: restrained hover/scroll motion, reduced-motion safe
+   - CTA.gallery: one clear verb CTA + benefit microcopy
+   - Neat Icons: consistent 24px line-icon language (drawn in-house)
+   - The Internet Designs: category pills above a card grid
+   Rejected: Modulify/Wedoflow/Wonderlist templates (platform
+   lock-in, paid Figma/Webflow, generic SaaS look would erase
+   the crest identity). Section order only borrowed.
+   ============================================================ */
+:root{
+  --hanada-deep:#1b3a5c;
+  --sky:#7fb0d8;
+  --gold:#c8a24a;
+  --card:#ffffff;
+  --shadow:0 18px 40px -18px rgba(8,6,50,.28);
+  --radius:20px;
+}
+body{
+  background:
+    radial-gradient(900px 480px at 85% -80px, rgba(127,176,216,.28), transparent 60%),
+    radial-gradient(700px 420px at -120px 320px, rgba(39,76,119,.12), transparent 60%),
+    var(--paper);
+}
+main{max-width:1120px;padding:28px 24px 40px}
+
+/* sticky pill nav */
+.site-nav{
+  position:sticky;top:14px;z-index:50;
+  display:flex;gap:4px;flex-wrap:wrap;align-items:center;
+  margin:0 0 34px;padding:8px;
+  background:rgba(253,253,248,.86);backdrop-filter:blur(10px);
+  border:1px solid var(--rule);border-radius:999px;
+  box-shadow:0 10px 30px -18px rgba(8,6,50,.35);
+  font-size:15px;
+}
+.site-nav a{padding:8px 16px;border-radius:999px;line-height:1.4;transition:background 200ms var(--ease),color 200ms var(--ease)}
+.site-nav a:hover{background:var(--pale);color:var(--navy)}
+.site-nav a[aria-current="page"]{background:var(--navy);color:var(--paper);font-weight:700}
+
+/* hero */
+.hero-panel{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+  gap:36px;align-items:center;
+  padding:52px 52px 46px;border-radius:28px;
+  background:linear-gradient(135deg,var(--navy) 0%,var(--hanada-deep) 58%,var(--hanada) 100%);
+  color:var(--paper);box-shadow:var(--shadow);
+}
+.hero-panel::after{
+  content:"";position:absolute;inset:auto -140px -220px auto;
+  width:460px;height:460px;border-radius:50%;
+  background:radial-gradient(circle,rgba(127,176,216,.4),transparent 65%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;
+  padding:5px 14px;border:1px solid rgba(253,253,248,.45);border-radius:999px;
+  font-size:13px;letter-spacing:.14em;line-height:1.6;
+}
+.hero-panel h1{
+  margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  font-size:clamp(44px,6vw,68px);font-weight:600;letter-spacing:.1em;line-height:1.15;
+}
+.hero-panel .lead{margin:20px 0 0;font-size:clamp(17px,2vw,20px);line-height:1.9}
+.hero-panel .sub{margin:10px 0 0;color:#cfe0ef;font-size:15px}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:30px;position:relative;z-index:1}
+.btn-primary,.btn-ghost{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 30px;border-radius:999px;font-weight:700;font-size:16px;
+  text-decoration:none;line-height:1.4;min-height:52px;
+  transition:transform 160ms var(--ease),background 160ms var(--ease),box-shadow 160ms var(--ease);
+}
+.btn-primary{background:var(--paper);color:var(--navy);box-shadow:0 12px 26px -12px rgba(0,0,0,.55)}
+.btn-primary:hover{background:#fff;color:var(--navy);transform:translateY(-2px)}
+.btn-ghost{border:1px solid rgba(253,253,248,.65);color:var(--paper)}
+.btn-ghost:hover{background:rgba(253,253,248,.14);color:#fff;transform:translateY(-2px)}
+.btn-primary:active,.btn-ghost:active{transform:scale(.97)}
+.cta-note{font-size:13px;color:#cfe0ef}
+.hero-crest{position:relative;z-index:1;display:flex;justify-content:center;align-items:center}
+.hero-crest img{
+  width:min(300px,70vw);height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block;flex:none;
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.65);
+  animation:crest-float 7s var(--ease) infinite alternate;
+}
+@keyframes crest-float{from{transform:translateY(0) rotate(-1deg)}to{transform:translateY(-10px) rotate(1deg)}}
+
+/* category pills */
+.cat-pills{display:flex;gap:8px;flex-wrap:wrap;margin:34px 0 0;padding:0;list-style:none}
+.cat-pills a{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 18px;
+  border:1px solid var(--rule);border-radius:999px;background:var(--card);
+  color:var(--hanada-deep);text-decoration:none;font-size:14px;font-weight:700;line-height:1.5;
+  transition:border-color 200ms var(--ease),transform 200ms var(--ease),box-shadow 200ms var(--ease);
+}
+.cat-pills a:hover{border-color:var(--hanada);transform:translateY(-2px);box-shadow:0 10px 22px -14px rgba(8,6,50,.4);color:var(--navy)}
+.cat-pills svg{width:18px;height:18px;flex:none}
+
+/* screenshot showcase: the screenshots are the cards */
+.showcase{
+  display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;margin-top:20px;
+}
+.shot-card{
+  position:relative;display:block;border-radius:var(--radius);overflow:hidden;
+  border:1px solid rgba(8,6,50,.16);background:var(--navy);text-decoration:none;
+  box-shadow:0 16px 34px -20px rgba(8,6,50,.5);
+  transition:transform 320ms var(--ease),box-shadow 320ms var(--ease);
+}
+.shot-card img{width:100%;height:100%;min-height:190px;object-fit:cover;object-position:top center;display:block;transition:transform 480ms var(--ease)}
+.shot-card:hover{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 28px 44px -22px rgba(8,6,50,.55)}
+.shot-card:hover img{transform:scale(1.045)}
+.shot-card .shot-label{
+  position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);
+  padding:7px 16px;border-radius:999px;background:rgba(8,6,50,.82);color:var(--paper);
+  font-size:14px;font-weight:700;line-height:1.5;backdrop-filter:blur(4px);
+}
+.shot-card .shot-tag{
+  position:absolute;top:14px;left:14px;padding:3px 12px;border-radius:999px;
+  background:var(--paper);color:var(--navy);font-size:12px;font-weight:700;line-height:1.7;
+}
+
+/* section headings */
+h2.section{
+  display:flex;align-items:baseline;gap:14px;
+  margin:56px 0 14px;font-size:26px;letter-spacing:.06em;
+}
+h2.section::after{content:"";flex:1;border-top:1px solid var(--rule);transform:translateY(-6px)}
+.section-lead{margin:0 0 8px;max-width:760px}
+
+/* bento business grid */
+.bento{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:22px 0 0;padding:0;list-style:none}
+.bento-card{
+  display:flex;flex-direction:column;gap:10px;padding:26px 26px 24px;
+  background:var(--card);border:1px solid var(--rule);border-radius:var(--radius);
+  transition:transform 280ms var(--ease),box-shadow 280ms var(--ease),border-color 280ms var(--ease);
+}
+.bento-card:hover{transform:translateY(-4px);border-color:var(--hanada);box-shadow:var(--shadow)}
+.bento-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:48px;height:48px;border-radius:14px;background:var(--pale);color:var(--hanada-deep);
+}
+.bento-icon svg{width:26px;height:26px}
+.bento-card h3{
+  margin:0;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;
+  font-size:22px;font-weight:600;color:var(--navy);line-height:1.4;
+}
+.bento-card p{margin:0;font-size:15px;line-height:1.85}
+.bento-card .bento-link{margin-top:auto;padding-top:8px;font-weight:700;text-decoration:none}
+.bento-card .bento-link:hover{text-decoration:underline;text-underline-offset:3px}
+.bento-card.wide{grid-column:1/-1}
+
+/* stamp chips */
+.stamp-chips{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 0;padding:0;list-style:none}
+.stamp-chips a{
+  display:inline-block;padding:9px 18px;border:1px solid var(--rule);border-radius:999px;
+  background:var(--paper);color:var(--hanada-deep);text-decoration:none;font-size:14px;line-height:1.5;
+  transition:border-color 200ms var(--ease),background 200ms var(--ease),transform 200ms var(--ease);
+}
+.stamp-chips a:hover{border-color:var(--hanada);background:var(--pale);transform:translateY(-2px);color:var(--navy)}
+.price-note{color:var(--muted);font-size:14px}
+
+/* sub-page polish via shared CSS */
+.masthead h1{font-size:clamp(34px,4.5vw,46px)}
+.cards{gap:22px;margin-top:26px}
+.card{border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;background:var(--card)}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card .thumb{border-bottom:1px solid var(--rule)}
+.featured{border:1px solid var(--rule);border-radius:var(--radius);overflow:hidden;background:var(--card);box-shadow:0 16px 34px -24px rgba(8,6,50,.45)}
+.featured-thumb{border-bottom:1px solid var(--rule)}
+.material-list li{padding:12px 6px;border-radius:10px;transition:background 160ms var(--ease)}
+.material-list li:hover{background:var(--pale)}
+.material-list .price{font-variant-numeric:tabular-nums}
+footer{margin-top:64px;padding-top:26px;border-top:1px solid var(--rule)}
+
+@media (max-width:860px){
+  .hero-panel{grid-template-columns:1fr;padding:40px 28px 36px;gap:28px}
+  .hero-crest{order:-1;justify-content:flex-start}
+  .hero-crest img{width:118px}
+  .showcase{grid-template-columns:1fr}
+  .shot-card img{min-height:0;aspect-ratio:16/9}
+  .bento{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  main{padding:18px 16px 32px}
+  .site-nav{top:8px;gap:2px;padding:6px;border-radius:22px}
+  .site-nav a{padding:8px 12px;font-size:14px}
+  .hero-panel{padding:34px 22px 30px;border-radius:24px}
+  .hero-cta .btn-primary,.hero-cta .btn-ghost{width:100%;justify-content:center}
+  .cta-note{width:100%;text-align:center}
+  h2.section{font-size:22px;margin-top:44px}
+  .bento-card{padding:22px 20px}
+  .cards{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  .hero-crest img{animation:none}
+}
